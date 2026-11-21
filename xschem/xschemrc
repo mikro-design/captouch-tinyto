@@ -1,0 +1,16 @@
+# Project xschemrc: load the SKY130 PDK setup, then add this directory to the
+# library path. Start xschem from this directory (or `make xschem`).
+if {![info exists env(PDK_ROOT)] || $env(PDK_ROOT) eq ""} {
+    set env(PDK_ROOT) $env(HOME)/.ciel
+}
+if {![info exists env(PDK)] || $env(PDK) eq ""} {
+    set env(PDK) sky130A
+}
+source $env(PDK_ROOT)/$env(PDK)/libs.tech/xschem/xschemrc
+
+set PROJECT_DIR [file dirname [file normalize [info script]]]
+append XSCHEM_LIBRARY_PATH :$PROJECT_DIR
+
+# Netlists and simulation output go to ../sim (which holds .spiceinit)
+set netlist_dir [file normalize $PROJECT_DIR/../sim]
+set XSCHEM_START_WINDOW {}

@@ -1,0 +1,9 @@
+# Project-local magic startup: load the SKY130A tech from $PDK_ROOT.
+# Run `magic` from this directory (or use `make magic` at the repo root).
+if {![info exists env(PDK_ROOT)] || $env(PDK_ROOT) eq ""} {
+    set env(PDK_ROOT) $env(HOME)/.ciel
+}
+if {![info exists env(PDK)] || $env(PDK) eq ""} {
+    set env(PDK) sky130A
+}
+source $env(PDK_ROOT)/$env(PDK)/libs.tech/magic/$env(PDK).magicrc
