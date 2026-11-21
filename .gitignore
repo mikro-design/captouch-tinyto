@@ -16,6 +16,10 @@ mag/*.spice
 mag/*.sim
 mag/*.nodes
 
-# simulation output
+# flow outputs
+build/
+mag/.*.tcl
+sim/runs/
+sim/captouch_core.spice
 sim/*.raw
 sim/*.log

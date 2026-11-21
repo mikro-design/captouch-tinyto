@@ -1,0 +1,96 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1795270934
+<< checkpaint >>
+rect -1556 -1528 1556 1528
+<< nwell >>
+rect -296 -268 296 268
+<< pmos >>
+rect -100 -48 100 120
+<< pdiff >>
+rect -158 108 -100 120
+rect -158 -36 -146 108
+rect -112 -36 -100 108
+rect -158 -48 -100 -36
+rect 100 108 158 120
+rect 100 -36 112 108
+rect 146 -36 158 108
+rect 100 -48 158 -36
+<< pdiffc >>
+rect -146 -36 -112 108
+rect 112 -36 146 108
+<< nsubdiff >>
+rect -260 198 -164 232
+rect 164 198 260 232
+rect -260 135 -226 198
+rect 226 135 260 198
+rect -260 -198 -226 -135
+rect 226 -198 260 -135
+rect -260 -232 -164 -198
+rect 164 -232 260 -198
+<< nsubdiffcont >>
+rect -164 198 164 232
+rect -260 -135 -226 135
+rect 226 -135 260 135
+rect -164 -232 164 -198
+<< poly >>
+rect -100 120 100 146
+rect -100 -95 100 -48
+rect -100 -129 -84 -95
+rect 84 -129 100 -95
+rect -100 -145 100 -129
+<< polycont >>
+rect -84 -129 84 -95
+<< locali >>
+rect -260 135 -226 232
+rect 226 135 260 232
+rect -146 108 -112 124
+rect -146 -52 -112 -36
+rect 112 108 146 124
+rect 112 -52 146 -36
+rect -100 -129 -84 -95
+rect 84 -129 100 -95
+rect -260 -198 -226 -135
+rect 226 -198 260 -135
+rect -260 -232 -164 -198
+rect 164 -232 260 -198
+<< viali >>
+rect -226 198 -164 232
+rect -164 198 164 232
+rect 164 198 226 232
+rect -146 -36 -112 108
+rect 112 -36 146 108
+rect -84 -129 84 -95
+<< metal1 >>
+rect -238 232 238 238
+rect -238 198 -226 232
+rect 226 198 238 232
+rect -238 192 238 198
+rect -152 108 -106 120
+rect -152 -36 -146 108
+rect -112 -36 -106 108
+rect -152 -48 -106 -36
+rect 106 108 152 120
+rect 106 -36 112 108
+rect 146 -36 152 108
+rect 106 -48 152 -36
+rect -96 -95 96 -89
+rect -96 -129 -84 -95
+rect 84 -129 96 -95
+rect -96 -135 96 -129
+<< labels >>
+rlabel nsubdiffcont 0 -215 0 -215 0 B
+port 1 nsew
+rlabel pdiffc -129 36 -129 36 0 D
+port 2 nsew
+rlabel pdiffc 129 36 129 36 0 S
+port 3 nsew
+rlabel polycont 0 -112 0 -112 0 G
+port 4 nsew
+<< properties >>
+string FIXED_BBOX -243 -215 243 215
+string gencell sky130_fd_pr__pfet_01v8
+string library sky130
+string parameters w 0.84 l 1 m 1 nf 1 diffcov 100 polycov 100 guard 1 glc 1 grc 1 gtc 1 gbc 1 tbcov 100 rlcov 100 topc 0 botc 1 poverlap 0 doverlap 1 lmin 0.15 wmin 0.42 class mosfet compatible {sky130_fd_pr__pfet_01v8  sky130_fd_pr__pfet_01v8_lvt sky130_fd_pr__pfet_01v8_hvt  sky130_fd_pr__pfet_g5v0d10v5} full_metal 1 conn_gates 0 viasrc 100 viadrn 100 viagate 100 viagb 0 viagr 0 viagl 0 viagt 100 doports 1
+<< end >>

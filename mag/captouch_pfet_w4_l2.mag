@@ -1,0 +1,96 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1795270934
+<< checkpaint >>
+rect -1656 -1844 1656 1844
+<< nwell >>
+rect -396 -584 396 584
+<< pmos >>
+rect -200 -364 200 436
+<< pdiff >>
+rect -258 424 -200 436
+rect -258 -352 -246 424
+rect -212 -352 -200 424
+rect -258 -364 -200 -352
+rect 200 424 258 436
+rect 200 -352 212 424
+rect 246 -352 258 424
+rect 200 -364 258 -352
+<< pdiffc >>
+rect -246 -352 -212 424
+rect 212 -352 246 424
+<< nsubdiff >>
+rect -360 514 -264 548
+rect 264 514 360 548
+rect -360 451 -326 514
+rect 326 451 360 514
+rect -360 -514 -326 -451
+rect 326 -514 360 -451
+rect -360 -548 -264 -514
+rect 264 -548 360 -514
+<< nsubdiffcont >>
+rect -264 514 264 548
+rect -360 -451 -326 451
+rect 326 -451 360 451
+rect -264 -548 264 -514
+<< poly >>
+rect -200 436 200 462
+rect -200 -411 200 -364
+rect -200 -445 -184 -411
+rect 184 -445 200 -411
+rect -200 -461 200 -445
+<< polycont >>
+rect -184 -445 184 -411
+<< locali >>
+rect -360 451 -326 548
+rect 326 451 360 548
+rect -246 424 -212 440
+rect -246 -368 -212 -352
+rect 212 424 246 440
+rect 212 -368 246 -352
+rect -200 -445 -184 -411
+rect 184 -445 200 -411
+rect -360 -514 -326 -451
+rect 326 -514 360 -451
+rect -360 -548 -264 -514
+rect 264 -548 360 -514
+<< viali >>
+rect -326 514 -264 548
+rect -264 514 264 548
+rect 264 514 326 548
+rect -246 -352 -212 424
+rect 212 -352 246 424
+rect -184 -445 184 -411
+<< metal1 >>
+rect -338 548 338 554
+rect -338 514 -326 548
+rect 326 514 338 548
+rect -338 508 338 514
+rect -252 424 -206 436
+rect -252 -352 -246 424
+rect -212 -352 -206 424
+rect -252 -364 -206 -352
+rect 206 424 252 436
+rect 206 -352 212 424
+rect 246 -352 252 424
+rect 206 -364 252 -352
+rect -196 -411 196 -405
+rect -196 -445 -184 -411
+rect 184 -445 196 -411
+rect -196 -451 196 -445
+<< labels >>
+rlabel nsubdiffcont 0 -531 0 -531 0 B
+port 1 nsew
+rlabel pdiffc -229 36 -229 36 0 D
+port 2 nsew
+rlabel pdiffc 229 36 229 36 0 S
+port 3 nsew
+rlabel polycont 0 -428 0 -428 0 G
+port 4 nsew
+<< properties >>
+string FIXED_BBOX -343 -531 343 531
+string gencell sky130_fd_pr__pfet_01v8
+string library sky130
+string parameters w 4 l 2 m 1 nf 1 diffcov 100 polycov 100 guard 1 glc 1 grc 1 gtc 1 gbc 1 tbcov 100 rlcov 100 topc 0 botc 1 poverlap 0 doverlap 1 lmin 0.15 wmin 0.42 class mosfet compatible {sky130_fd_pr__pfet_01v8  sky130_fd_pr__pfet_01v8_lvt sky130_fd_pr__pfet_01v8_hvt  sky130_fd_pr__pfet_g5v0d10v5} full_metal 1 conn_gates 0 viasrc 100 viadrn 100 viagate 100 viagb 0 viagr 0 viagl 0 viagt 100 doports 1
+<< end >>
