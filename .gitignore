@@ -15,7 +15,12 @@ mag/*.ext
 mag/*.spice
 mag/*.sim
 mag/*.nodes
+__pycache__/
 
-# simulation output
+# flow outputs
+build/
+mag/.*.tcl
+sim/runs/
+sim/captouch_sdm.spice
 sim/*.raw
 sim/*.log

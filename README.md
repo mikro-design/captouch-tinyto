@@ -2,79 +2,108 @@
 
 # Capacitive Touch Sensor — Tiny Tapeout analog project (SKY130)
 
-An analog capacitive touch sensing front-end, built as a custom-GDS analog
-project for a Tiny Tapeout SKY130 shuttle. Based on
+A self-capacitance touch sensor front-end built around a first-order
+switched-capacitor sigma-delta (charge-balance) modulator. The electrode on
+`ua[0]` is charged and dumped into a virtual-ground integrator every clock
+cycle. A programmable capacitor DAC subtracts the untouched electrode's
+charge, so a touch of a fraction of a pF swings the output bitstream on
+`uo_out[0]` across a large part of its range. Built as a custom-GDS analog
+project for a Tiny Tapeout SKY130 shuttle, starting from
 [TinyTapeout/ttsky-analog-template](https://github.com/TinyTapeout/ttsky-analog-template).
 
-- Datasheet: [docs/info.md](docs/info.md)
+- Datasheet (operation, simulated performance, how to test): [docs/info.md](docs/info.md)
 - Analog specs: https://tinytapeout.com/specs/analog/
+
+| Pin | Function |
+|-----|----------|
+| `ua[0]` | Touch electrode |
+| `clk` | Modulator clock, one sample per cycle (500 kHz recommended, 1 MHz max) |
+| `ui_in[0]` | EN: 1 = run, 0 = stop, electrode grounded |
+| `ui_in[5:1]` | COMP[4:0]: baseline compensation, 0.2 pF per LSB; each LSB cancels about 1.2 pF of electrode (after layout) |
+| `ui_in[7:6]` | GAIN[1:0]: full scale ≈ (GAIN + 1) × 1.2 pF of electrode capacitance |
+| `uo_out[0]` | BIT: 1-bit output; its density of ones rises linearly with the electrode capacitance above the `COMP` baseline |
+
+Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
 
 ## Repository layout
 
 | Path | Contents |
 |------|----------|
-| `info.yaml` | Project metadata, tile size, analog pin count, pinout |
-| `src/project.v` | Blackbox Verilog stub declaring the macro's ports (no logic) |
-| `xschem/` | Schematics and symbols (`xschemrc` loads the SKY130 PDK) |
-| `sim/` | ngspice testbenches; xschem writes netlists here |
-| `mag/` | Magic layout, tile templates (DEF) and batch scripts |
+| `xschem/captouch_sdm.sch` | **Source of truth.** Modulator schematic: bias, VCM divider, OTA, comparator, switches, capacitor DACs, clock logic |
+| `xschem/tt_um_mikro_design_captouch.sch` | Top level with all TT pins, the modulator, and tie cells for unused outputs |
+| `mag/gen_layout.py` | Layout generator. Builds device cells, the core, the MIM capacitor bank and the full tile in magic |
+| `mag/*.mag` | Generated layout. Commit it, but edit the generator rather than the `.mag` files |
+| `sim/sweep.py` | ngspice sweeps: transfer function, PVT corners, clock rate, enable/disable |
 | `gds/`, `lef/` | Exported layout and abstract. **Commit these**; CI builds from them |
+| `src/project.v` | Blackbox Verilog stub declaring the macro's ports |
 | `docs/` | Datasheet source for the Tiny Tapeout website |
-
-Top cell: `tt_um_mikro_design_captouch`, 1x2 tile (161 × 225.76 µm), 1.8 V
-`VDPWR` only.
 
 ## Setup
 
-Tools: [magic](http://opencircuitdesign.com/magic/), [xschem](https://xschem.sourceforge.io/),
-[ngspice](https://ngspice.sourceforge.io/), [KLayout](https://www.klayout.de/),
-and [ciel](https://github.com/fossi-foundation/ciel) (`pip install ciel`).
+Tools: [magic](http://opencircuitdesign.com/magic/), [netgen](http://opencircuitdesign.com/netgen/),
+[xschem](https://xschem.sourceforge.io/), [ngspice](https://ngspice.sourceforge.io/),
+[ciel](https://github.com/fossi-foundation/ciel) (`pip install ciel`), and Python 3.
 
 ```sh
 make pdk        # SKY130 PDK at the version the TT precheck uses, into ~/.ciel
 ```
 
-To use a PDK installed elsewhere, pass `PDK_ROOT=...` to `make` or set it in
-your environment. `mag/.magicrc` and `xschem/xschemrc` both read it.
+Override tool paths or the PDK location with `make MAGIC=... NETGEN=... PDK_ROOT=...`.
 
 ## Flow
 
-1. **Schematic + simulation:** `make xschem`. Put schematics in `xschem/`
-   and testbenches alongside. Netlists and ngspice runs go to `sim/`.
-2. **Layout:** `make magic` opens `mag/tt_um_mikro_design_captouch.mag`.
-   The tile already has every pin placed, `VDPWR`/`VGND` stripes on met4, and
-   a short met4 stub on `ua[0]` for the touch electrode.
-3. **Check:** `make drc` runs a full magic DRC.
-4. **Export:** `make gds` writes `gds/` and `lef/`. Commit them.
-5. **CI:** every push runs the GDS action and the full Tiny Tapeout precheck
-   (magic + KLayout DRC, pin, boundary, power-pin and analog-pin checks), then
-   publishes a 3D viewer to GitHub Pages.
+```sh
+make sim        # pre-layout: transfer function, 45 PVT conditions, clock rate, enable
+make layout     # regenerate mag/*.mag from mag/gen_layout.py
+make drc        # magic DRC, full rules
+make lvs        # extracted layout vs. xschem netlist (netgen), device sizes checked
+make pex        # the same sweeps on the extracted tile with parasitics
+make gds        # write gds/ and lef/, then commit them
+make all        # layout + drc + lvs + gds
+```
 
-`make init` recreates the empty tile from the DEF template. It refuses to
-overwrite an existing `.mag`, so delete that file first if you really want
-to start over.
+The sweeps run up to `JOBS` (default 12) single-threaded ngspice processes.
+
+Every push runs the Tiny Tapeout GDS action and precheck in CI. The precheck
+covers magic and KLayout DRC plus the pin, boundary, power-pin and
+analog-pin checks.
+
+### Changing the design
+
+The device lists in `mag/gen_layout.py` (`PMOS`, `NMOS`, `RES`, `CAP`, `STD`)
+mirror `xschem/captouch_sdm.sch`. Change both, then run `make layout drc lvs`.
+LVS fails if they disagree, including on device sizes.
+
+Layout scheme:
+
+- **Core** (transistors, resistors, standard cells): each device terminal
+  gets a via1 and a met2 stub into one horizontal channel, and each net owns
+  one met3 track there. Bottom-row-only nets take the low tracks and
+  PMOS-only nets the high ones, so stubs from the two rows can share x
+  positions without overlapping. The generator refuses to write a layout in
+  which two stubs could touch.
+- **Capacitor bank** (MIM, met3/met4): columns of plates, right-aligned.
+  Grounded bottom plates merge on the right and run down to a met4 ground
+  bus. Top plates leave through a corridor on the left of each column and
+  rise to the core.
+- **Top level**: every net that leaves the core drops from its track
+  through a via3 onto a met4 line, either to the pins at the top edge or to
+  the capacitor bank below. The electrode runs down the right edge to
+  `ua[0]`.
 
 ## Rules the precheck enforces
 
 - **Analog pins:** `analog_pins: N` in `info.yaml` means `ua[0]`…`ua[N-1]`
-  must each touch metal **and** have a description in the `pinout` section,
-  and no other `ua` pin may touch metal. Each analog pin also adds to the
-  project cost. An analog project needs at least one (here, `ua[0]`).
+  must each touch metal **and** have a description in `pinout`, and no other
+  `ua` pin may touch metal. Analog pins are billed per pin.
+- **Digital outputs:** no floating outputs. Unused `uo_out`, `uio_out` and
+  `uio_oe` are tied low here with one `sky130_fd_sc_hd__conb_1` per pin,
+  which also keeps LVS free of shorted ports.
 - **Power:** the LEF and `src/project.v` must declare the same power pins.
   Power ports must be met4, at least 1.2 µm wide, and reach within 10 µm of
-  both the bottom and top edges of the tile. The starter stripes run
-  y = 5 … 220.76 µm.
-- **Boundary:** nothing may extend outside the tile, and the top cell name
-  must match `top_module`.
-
-### Switching to the 3.3 V supply (VAPWR)
-
-The 3.3 V tile is narrower (145.36 µm) and has different pin positions, so
-switch before drawing any real layout:
-
-1. `uses_vapwr: true` in `info.yaml`
-2. Uncomment `VAPWR` in `src/project.v`
-3. `rm mag/tt_um_mikro_design_captouch.mag && make init VAPWR=1 && make gds`
+  both the bottom and top edges.
+- **Layers:** met5 is forbidden. n-well must be at least 0.7 µm from the
+  high-resistance poly implant (urpm).
 
 ## Enable GitHub Pages
 

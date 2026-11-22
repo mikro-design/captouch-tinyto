@@ -1,0 +1,62 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1795303330
+<< checkpaint >>
+rect -6025 -3300 6025 3300
+<< metal3 >>
+rect -4765 2012 -333 2040
+rect -4765 -2012 -417 2012
+rect -353 -2012 -333 2012
+rect -4765 -2040 -333 -2012
+rect 333 2012 4765 2040
+rect 333 -2012 4681 2012
+rect 4745 -2012 4765 2012
+rect 333 -2040 4765 -2012
+<< via3 >>
+rect -417 -2012 -353 2012
+rect 4681 -2012 4745 2012
+<< mimcap >>
+rect -4725 1960 -725 2000
+rect -4725 -1960 -4685 1960
+rect -765 -1960 -725 1960
+rect -4725 -2000 -725 -1960
+rect 373 1960 4373 2000
+rect 373 -1960 413 1960
+rect 4333 -1960 4373 1960
+rect 373 -2000 4373 -1960
+<< mimcapcontact >>
+rect -4685 -1960 -765 1960
+rect 413 -1960 4333 1960
+<< metal4 >>
+rect -433 2012 -337 2028
+rect -4686 1960 -764 1961
+rect -4686 -1960 -4685 1960
+rect -765 -1960 -764 1960
+rect -4686 -1961 -764 -1960
+rect -433 -2012 -417 2012
+rect -353 -2012 -337 2012
+rect 4665 2012 4761 2028
+rect 412 1960 4334 1961
+rect 412 -1960 413 1960
+rect 4333 -1960 4334 1960
+rect 412 -1961 4334 -1960
+rect -433 -2028 -337 -2012
+rect 4665 -2012 4681 2012
+rect 4745 -2012 4761 2012
+rect 4665 -2028 4761 -2012
+<< labels >>
+rlabel via3 -385 0 -385 0 0 C2_0
+port 1 nsew
+rlabel mimcapcontact -2725 0 -2725 0 0 C1_0
+port 2 nsew
+rlabel via3 4713 0 4713 0 0 C2_1
+port 3 nsew
+rlabel mimcapcontact 2373 0 2373 0 0 C1_1
+port 4 nsew
+<< properties >>
+string FIXED_BBOX 333 -2040 4413 2040
+string gencell sky130_fd_pr__cap_mim_m3_1
+string library sky130
+string parameters w 20 l 20 val 815.2 carea 2.00 cperi 0.19 class capacitor nx 2 ny 1 dummy 0 square 0 lmin 2.00 wmin 2.00 lmax 30.0 wmax 30.0 dc 0 bconnect 1 tconnect 1 ccov 100 stack 1 doports 1
+<< end >>
