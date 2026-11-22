@@ -9,6 +9,7 @@
  *   ua[0]       touch electrode
  *   clk         modulator clock (one sample per cycle)
  *   ui_in[0]    EN    ui_in[5:1]  COMP[4:0]    ui_in[7:6]  GAIN[1:0]
+ *   uio_in[1:0] RANGE[1:0] (uio_oe is tied low: all uio pins are inputs)
  *   uo_out[0]   BIT, the sigma-delta bitstream (changes after the falling clk edge)
  *   all other outputs are tied low inside the macro
  */

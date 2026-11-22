@@ -172,6 +172,7 @@ MACRO tt_um_mikro_design_captouch
   PIN uio_in[0]
     DIRECTION INPUT ;
     USE SIGNAL ;
+    ANTENNAGATEAREA 0.868500 ;
     PORT
       LAYER met4 ;
         RECT 116.230 224.760 116.530 225.760 ;
@@ -180,6 +181,7 @@ MACRO tt_um_mikro_design_captouch
   PIN uio_in[1]
     DIRECTION INPUT ;
     USE SIGNAL ;
+    ANTENNAGATEAREA 0.868500 ;
     PORT
       LAYER met4 ;
         RECT 113.470 224.760 113.770 225.760 ;
@@ -444,13 +446,13 @@ MACRO tt_um_mikro_design_captouch
   END VGND
   OBS
       LAYER nwell ;
-        RECT 9.000 119.450 154.930 207.910 ;
+        RECT 9.000 119.450 139.890 207.910 ;
       LAYER li1 ;
-        RECT 9.180 119.630 154.740 207.805 ;
+        RECT 9.180 119.630 139.700 207.805 ;
       LAYER met1 ;
-        RECT 1.600 119.475 154.740 207.960 ;
+        RECT 1.600 119.555 139.700 207.960 ;
       LAYER met2 ;
-        RECT 1.700 119.555 153.770 208.020 ;
+        RECT 1.700 119.555 139.170 208.020 ;
       LAYER met3 ;
         RECT 1.700 10.200 157.300 208.520 ;
       LAYER met4 ;

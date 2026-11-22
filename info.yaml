@@ -26,12 +26,12 @@ project:
 pinout:
   # Inputs
   ui[0]: "EN (1 = run, 0 = stop, electrode grounded)"
-  ui[1]: "COMP[0] (baseline compensation, 0.2 pF ~ 1.2 pF of electrode)"
+  ui[1]: "COMP[0] (baseline compensation, 0.2 pF ~ 1.2 pF of electrode at RANGE = 0)"
   ui[2]: "COMP[1] (0.4 pF)"
   ui[3]: "COMP[2] (0.8 pF)"
   ui[4]: "COMP[3] (1.6 pF)"
   ui[5]: "COMP[4] (3.2 pF)"
-  ui[6]: "GAIN[0] (full scale ~ (GAIN + 1) x 1.2 pF)"
+  ui[6]: "GAIN[0] (full scale ~ (GAIN + 1) x 1.2 pF at RANGE = 0)"
   ui[7]: "GAIN[1]"
 
   # Outputs
@@ -45,8 +45,8 @@ pinout:
   uo[7]: ""
 
   # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
+  uio[0]: "RANGE[0] (input; full scale and COMP step x 1, 2.2, 4.6, 9.4 for RANGE = 0..3)"
+  uio[1]: "RANGE[1] (input)"
   uio[2]: ""
   uio[3]: ""
   uio[4]: ""

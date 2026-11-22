@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1795303330
+timestamp 1795348808
 << checkpaint >>
 rect -1240 22940 4280 23180
 rect 9090 22940 15030 23180
@@ -89,51 +89,51 @@ rect 27948 2908 28048 3572
 rect 27952 120 28052 852
 rect 0 -120 28052 120
 use captouch_mim_w10_l10_1x1  CC0
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 26836 0 1 7320
 box -1216 -1040 1216 1040
 use captouch_mim_w10_l20_1x1  CC1
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 9234 0 1 4320
 box -1216 -2040 1216 2040
 use captouch_mim_w20_l20_1x1  CC2
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 18984 0 1 5320
 box -2216 -2040 2216 2040
 use captouch_mim_w20_l20_2x1  CC3
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 16435 0 1 10040
 box -4765 -2040 4765 2040
 use captouch_mim_w20_l20_2x2  CC4
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 16435 0 1 17120
 box -4765 -4400 4765 4400
 use captouch_mim_w10_l10_1x1  CF0
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 26836 0 1 4600
 box -1216 -1040 1216 1040
 use captouch_mim_w10_l10_1x1  CF1
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 26836 0 1 1880
 box -1216 -1040 1216 1040
 use captouch_mim_w10_l20_1x1  CF2
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 26836 0 1 11040
 box -1216 -2040 1216 2040
 use captouch_mim_w20_l20_2x2  CINT
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 5685 0 1 17120
 box -4765 -4400 4765 4400
 use captouch_mim_w20_l25_1x1  CM
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 8234 0 1 9540
 box -2216 -2540 2216 2540
 use captouch_mim_w20_l25_1x1  CVB
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 25836 0 1 16260
 box -2216 -2540 2216 2540
 use captouch_mim_w10_l10_1x1  CVT
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 26836 0 1 20480
 box -1216 -1040 1216 1040
 << labels >>

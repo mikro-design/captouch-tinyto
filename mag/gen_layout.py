@@ -4,8 +4,8 @@
 
 Builds, in this directory:
   captouch_*.mag                     device cells (magic sky130 PCells, renamed)
-  captouch_sdm_core.mag              modulator core: PMOS row / routing channel /
-                                     resistor + NMOS + std-cell row
+  captouch_sdm_core.mag              modulator core: PMOS + std-cell row / routing
+                                     channel / resistor + NMOS row
   captouch_sdm_caps.mag              MIM capacitor bank
   tt_um_mikro_design_captouch.mag    TT 1x2 analog tile: pins, power stripes,
                                      core, capacitor bank, tie-off row, routing
@@ -72,17 +72,26 @@ NMOS = [
     ("MNSOFF", 0.42, 1, "S", "EN_N", "VGND"),
     ("MXD", 4, 0.15, "X", "P1", "VGND"),
     ("MXT", 4, 0.15, "X", "P2", "S"),
+    ("MR0", 1, 0.5, "V6", "SL0", "VCM"),
+    ("MR1", 1, 0.5, "V12", "SL1", "VCM"),
+    ("MR2", 1, 0.5, "V24", "SL2", "VCM"),
+    ("MR3", 1, 0.5, "V48", "SL3", "VCM"),
 ] + [(f"MNC{i}", 0.84, 0.15, f"CT{i}", f"TC{i}", "S") for i in range(5)] + \
     [(f"MNF{i}", 0.84, 0.15, f"FT{i}", f"TF{i}", "S") for i in range(3)]
 # xhigh_po (W = 0.35 um) chains: name, segment L, nodes (segments + 1).
 # Arrays are generated as parallel segments (snake 0; the snake option trips
 # rpm.1) and chained in series here with met1 straps, alternating bottom/top.
-# Both ends and even-numbered taps land on top, facing the channel.
+# Both ends (segment counts are even) and even-numbered taps land on top,
+# facing the channel; odd taps sit on a bottom strap and their met2 stub
+# crosses the array.
 RES = [
-    ("RDIV", 10, ["DT"] + [f"RD{i}" for i in range(1, 10)] + ["VCM", "RD11", "VGND"]),
+    ("RDIV", 10, ["DT"] + [f"RD{i}" for i in range(1, 10)] + ["V6"]),
+    ("RDIVL", 2.42, ["V6", "RL1", "RL2", "RL3", "V12", "RL5", "V24", "V48", "VGND"]),
     ("RREF", 10, ["RT", "RR1", "NB"]),
 ]
-RES_PORTS = {"RDIV": {0: "DT", 10: "VCM", 12: "VGND"}, "RREF": {0: "RT", 2: "NB"}}
+RES_PORTS = {"RDIV": {0: "DT", 10: "V6"},
+             "RDIVL": {0: "V6", 4: "V12", 6: "V24", 7: "V48", 8: "VGND"},
+             "RREF": {0: "RT", 2: "NB"}}
 # MIM plates: name, W, L, nx, ny, top (c0), bottom (c1)
 CAP = {
     "CC0": (10, 10, 1, 1, "CT0", "VGND"),
@@ -100,7 +109,8 @@ CAP = {
 }
 # capacitor bank columns, left to right, plates top to bottom
 CAP_COLS = [["CINT", "CM", "CC1"], ["CC4", "CC3", "CC2"], ["CVT", "CVB", "CF2", "CC0", "CF0", "CF1"]]
-# std cells, left to right (taps are inserted automatically)
+# std cells, left to right in the top row after the PMOS (taps and fills are
+# inserted automatically)
 STD = [
     ("xen", "inv_1", {"A": "EN", "Y": "EN_N"}),
     ("xcg", "and2_1", {"A": "CLK", "B": "EN", "X": "CLKG"}),
@@ -117,11 +127,17 @@ STD = [
     ("xcmp", "inv_1", {"A": "CMPN", "Y": "CMP"}),
     ("xff", "dfrtp_1", {"CLK": "CLKGB", "D": "CMP", "RESET_B": "EN", "Q": "Q"}),
     ("xob", "buf_2", {"A": "Q", "X": "BIT"}),
+    ("xr0n", "inv_1", {"A": "R0", "Y": "R0N"}),
+    ("xr1n", "inv_1", {"A": "R1", "Y": "R1N"}),
+    ("xsl0", "nor2_1", {"A": "R0", "B": "R1", "Y": "SL0"}),
+    ("xsl1", "nor2_1", {"A": "R0N", "B": "R1", "Y": "SL1"}),
+    ("xsl2", "nor2_1", {"A": "R0", "B": "R1N", "Y": "SL2"}),
+    ("xsl3", "and2_1", {"A": "R0", "B": "R1", "X": "SL3"}),
 ]
 # core ports and where they go at the top level
 PIN_OF = {"EN": "ui_in[0]", "C0": "ui_in[1]", "C1": "ui_in[2]", "C2": "ui_in[3]",
           "C3": "ui_in[4]", "C4": "ui_in[5]", "G0": "ui_in[6]", "G1": "ui_in[7]",
-          "CLK": "clk", "BIT": "uo_out[0]"}
+          "R0": "uio_in[0]", "R1": "uio_in[1]", "CLK": "clk", "BIT": "uo_out[0]"}
 CORE_PORTS = ["VDPWR", "VGND", "X"] + list(PIN_OF) + \
     sorted({n for c in CAP.values() for n in c[4:6]} - {"VDPWR", "VGND"})
 
@@ -292,7 +308,7 @@ def std_access(cell):
         if "met1" in layers:            # met1 pin: via1 straight onto it
             for x1, y1, x2, y2 in layers["met1"]:
                 if x2 - x1 >= 0.26 and y2 - y1 >= 0.3:
-                    cands.append(((x1 + x2) / 2, (y1 + y2) / 2, False))
+                    cands.append((s((x1 + x2) / 2), s((y1 + y2) / 2), False))
         else:
             for x1, y1, x2, y2 in layers["li1"]:
                 if x2 - x1 < 0.17:
@@ -384,6 +400,7 @@ STUB_W = 0.2
 GAP = 1.0           # between device extents in a row
 MIN_DX = 0.6        # min x distance between stubs of different devices
 TAP_EVERY = 10.0    # um of std cells between tap cells
+STD_GAP = 2.0       # PMOS row to std cells (separate n-wells)
 
 
 JOG = 0.45          # met1 jog for S/D terminals too close to the gate stub
@@ -417,6 +434,7 @@ def build_core(cells, drops):
     row_top = 0.0
     for name, l, nodes in RES:
         nx = len(nodes) - 1
+        assert nx % 2 == 0, f"{name}: odd segment count puts its far end at the bottom"
         c = cells[resname(l, nx)]
         g = c.guard
         oy = -(g[1] + g[3]) / 2
@@ -434,9 +452,8 @@ def build_core(cells, drops):
             if k in (0, nx):
                 tm = shift(c.terms["R1_0" if k == 0 else f"R1_{nx - 1}"], ox, oy)
                 xc, yv = (tm[0] + tm[2]) / 2, tm[3] - 0.16
-            else:           # tap on the middle of a top strap (odd segment boundary)
+            else:           # tap on the middle of a strap (top: even k, bottom: odd k)
                 a, b = straps[k]
-                assert a[1] > oy, f"tap {name}:{k} is not on a top strap"
                 xc, yv = (a[2] + b[0]) / 2, (a[1] + a[3]) / 2
             t.via1(xc, yv)
             stubs.append((xc, yv, net, name))
@@ -459,53 +476,20 @@ def build_core(cells, drops):
         row_top = max(row_top, c.bbox[3] + oy)
         xcur = ox + c.bbox[2] + GAP
 
-    # std cells, abutted, VGND rail on y=0, taps every TAP_EVERY um
-    xcur += 1.0
-    std_x0 = xcur
-    acc = {}
-    since_tap = TAP_EVERY
-    row = []
-    for name, cell, pins in STD:
-        if cell not in acc:
-            acc[cell] = std_access(cell)
-        if since_tap + acc[cell][0] > TAP_EVERY:
-            row.append((f"xtap{len(row)}", "tapvpwrvgnd_1", {}))
-            since_tap = 0.0
-        row.append((name, cell, pins))
-        since_tap += acc[cell][0]
-    row.append((f"xtap{len(row)}", "tapvpwrvgnd_1", {}))
-    for name, cell, pins in row:
-        inst.append((f"sky130_fd_sc_hd__{cell}", name, None, xcur, 0.0))
-        if cell == "tapvpwrvgnd_1":
-            xcur += 0.46
-            continue
-        width, pts = acc[cell]
-        for pin, net in pins.items():
-            px, py, mc = pts[pin]
-            x, y = xcur + px, py
-            if mc:
-                t.mcon(x, y)
-            t.via1(x, y)
-            stubs.append((x, y, net, "std"))
-        xcur += width
-    # std-cell VPWR rail -> VDPWR (above the first tap cell)
-    t.via1(std_x0 + 0.23, 2.72)
-    stubs.append((std_x0 + 0.23, 2.72, "VDPWR", "std"))
-    row_top = max(row_top, 2.96)
-    btm_right = xcur
+    btm_right = xcur - GAP
 
     # ---------------- channel tracks
-    nets = sorted({st[2] for st in stubs} | {n for d in PMOS for n in (d[3], d[4], d[5])} |
-                  {d[0] for d in drops} | {"VDPWR", "VGND"})
-    # bottom-row-only nets low, PMOS-only nets high: stubs from the two rows
+    top_nets = [n for d in PMOS for n in (d[3], d[4], d[5])] + \
+        [n for _, _, pins in STD for n in pins.values()] + ["VGND"]
+    nets = sorted({st[2] for st in stubs} | set(top_nets) | {d[0] for d in drops} | {"VDPWR"})
+    # bottom-row-only nets low, top-row-only nets high: stubs from the two rows
     # can then share x positions without their vertical spans overlapping
     nb = {}
     for st in stubs:
         nb[st[2]] = nb.get(st[2], 0) + 1
     ntop = {}
-    for d in PMOS:
-        for n in (d[3], d[4], d[5]):
-            ntop[n] = ntop.get(n, 0) + 1
+    for n in top_nets:
+        ntop[n] = ntop.get(n, 0) + 1
     def rank(n):
         b, p = nb.get(n, 0), ntop.get(n, 0)
         return (p / (b + p) if b + p else 0.5, n)
@@ -561,10 +545,66 @@ def build_core(cells, drops):
         t.via1(xc, yc, horiz=True)
         top_stubs.append((xc, yc, g_, name))
         xcur = ox + c.bbox[2] + GAP
-    top_right = xcur
     nw = [shift(cells[i[0]].bbox, i[3], i[4]) for i in inst if i[1] in {p[0] for p in PMOS}]
     t.box("nwell", min(b[0] for b in nw), min(b[1] for b in nw),
           max(b[2] for b in nw), max(b[3] for b in nw))
+
+    # ---------------- top row, right of the PMOS: std cells hanging from the
+    # VDPWR rail (their VPWR rail), abutted, taps every TAP_EVERY um; a fill
+    # cell is inserted wherever a cell's stubs would hit a bottom-row stub
+    xcur = s(xcur + STD_GAP)        # on grid, so cell-relative pin points stay on grid
+    y0 = s(y_prail - 2.72)
+    acc = {}
+    since_tap = TAP_EVERY
+    ntap = nfill = 0
+
+    def put(cell, name, x):
+        inst.append((f"sky130_fd_sc_hd__{cell}", name, None, x, y0))
+
+    def fill():
+        nonlocal xcur, since_tap, nfill
+        put("fill_1", f"xfill{nfill}", xcur)
+        nfill += 1
+        xcur += 0.46
+        since_tap += 0.46
+
+    def tap(rail_stub):
+        nonlocal xcur, since_tap, ntap
+        while rail_stub and not clear([(xcur + 0.23, y0, "VGND")]):
+            fill()
+        put("tapvpwrvgnd_1", f"xtap{ntap}", xcur)
+        if rail_stub:       # std-cell VGND rail down to the VGND track
+            t.via1(xcur + 0.23, y0)
+            top_stubs.append((xcur + 0.23, y0, "VGND", "std"))
+        ntap += 1
+        xcur += 0.46
+        since_tap = 0.0
+
+    for name, cell, pins in STD:
+        if cell not in acc:
+            acc[cell] = std_access(cell)
+        width, pts = acc[cell]
+
+        def cand():
+            return [(xcur + pts[p][0], y0 + pts[p][1], n) for p, n in pins.items()]
+        while True:
+            if since_tap + width > TAP_EVERY:
+                tap(ntap == 0)
+            if clear(cand()):
+                break
+            fill()
+        put(cell, name, xcur)
+        for pin, net in pins.items():
+            px, py, mc = pts[pin]
+            x, y = xcur + px, y0 + py
+            if mc:
+                t.mcon(x, y)
+            t.via1(x, y)
+            top_stubs.append((x, y, net, "std"))
+        xcur += width
+        since_tap += width
+    tap(False)
+    top_right = xcur
     stubs += top_stubs
 
     # ---------------- rails and rail-to-track straps

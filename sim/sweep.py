@@ -3,7 +3,9 @@
 """ngspice sweeps for the captouch sigma-delta modulator.
 
   python3 sweep.py NETLIST transfer   density vs. electrode C, gain and COMP steps (tt)
-  python3 sweep.py NETLIST corners    process x temperature x supply: density and gain
+  python3 sweep.py NETLIST range      full scale and linearity at each RANGE setting (tt)
+  python3 sweep.py NETLIST corners [RANGE]
+                                      process x temperature x supply: density and gain
   python3 sweep.py NETLIST clock      clock rate x electrode size
   python3 sweep.py NETLIST enable     EN low: electrode grounded, BIT low, supply off
 
@@ -13,9 +15,10 @@ automatically. Decks and raw data go to ./runs. Exits non-zero on failure.
 Runs up to $JOBS (default 12) single-threaded ngspice processes in parallel.
 
 The output BIT is sampled once per clock; its density (fraction of ones) is
-  D = (Cx * VCM - CC * (VDPWR - VCM)) / (CF * (VDPWR - VCM)),  VCM = VDPWR / 6,
-  CC = COMP x 0.2 pF, CF = (GAIN + 1) x 0.2 pF,
-i.e. about (Cx / 1 pF - COMP) / (GAIN + 1), clipped to 0..1.
+  D = (Cx * VCM - CC * (VDPWR - VCM)) / (CF * (VDPWR - VCM)),  VCM = VDPWR / N,
+  N = 6, 12, 24, 48 for RANGE = 0..3, CC = COMP x 0.2 pF, CF = (GAIN + 1) x 0.2 pF,
+i.e. about (Cx / 1 pF / M - COMP) / (GAIN + 1), clipped to 0..1, where
+M = (N - 1) / 5 = 1, 2.2, 4.6, 9.4 multiplies the full scale.
 """
 import os
 import re
@@ -32,11 +35,43 @@ RUNS = os.path.join(HERE, "runs")
 NGSPICE = os.environ.get("NGSPICE", "ngspice")
 JOBS = int(os.environ.get("JOBS", min(12, os.cpu_count() or 1)))
 PORTMAP = {"VDPWR": "vdd", "VGND": "0", "EN": "en", "CLK": "clk", "X": "x", "BIT": "bit",
-           **{f"C{i}": f"c{i}" for i in range(5)}, **{f"G{i}": f"g{i}" for i in range(2)}}
+           **{f"C{i}": f"c{i}" for i in range(5)}, **{f"G{i}": f"g{i}" for i in range(2)},
+           "R0": "r0", "R1": "r1"}
 # TT pin of each core port (for the extracted tile)
 TILE = {"VDPWR": "VDPWR", "VGND": "VGND", "EN": "ui_in_0", "CLK": "clk", "X": "ua_0",
         "BIT": "uo_out_0", **{f"C{i}": f"ui_in_{i + 1}" for i in range(5)},
-        "G0": "ui_in_6", "G1": "ui_in_7"}
+        "G0": "ui_in_6", "G1": "ui_in_7", "R0": "uio_in_0", "R1": "uio_in_1"}
+
+
+# The PDK's xhigh_po model (libs.tech/combined) without the voltage
+# coefficient of its body resistance; everything else - sheet and head
+# resistance, temperature coefficients, process corners, mismatch, substrate
+# term, capacitance - is copied unchanged. That coefficient,
+# 1.1228 - 0.1228 * sqrt(1 + (1.304 |V| Efac)^2), turns negative above about
+# 43 V across one L = 2.42 um segment, and with the parasitic coupling of the
+# extracted netlist ngspice now and then settles on such an unphysical
+# solution (divider taps at tens of volts, the loop then stuck). Each segment
+# here sees at most 0.04 V, where the term changes R by a few ppm. Used for
+# the extracted netlist only.
+XHIGH_NOVC = """.subckt xhigh_po_0p35_novc r0 r1 sub mult=1 l=1
+x0 r0 r1 sub xhigh_po_novc l=l w=0.35 mult=mult
+.ends xhigh_po_0p35_novc
+.subckt xhigh_po_novc r0 r1 sub mult=1 w=1 l=1
+.param leff = {l-0.0592} weff = {w-0.056+2*sw_polycd}
++ sub1 = 1.2 sub2 = 41.26e-3 sub3 = 8.697e-3 sub4 = 24 sub5 = 39.86
++ rhead0 = {188.2/(weff-0.0672*max(0.69-w,0)+1.41)}
++ rbody0 = {sw_sky130_fd_pr__res_xhigh_po_rs*leff/(weff-0.0672*max(0.69-w,0))}
++ rhead = {rhead0*sw_poly_head_res*(1+sw_mm_sky130_fd_pr__res_generic_po_head*mismatch_factor*MC_MM_SWITCH*AGAUSS(0,1.0,1)/sqrt(w*mult))}
++ rbody = {rbody0*(1+sw_mm_sky130_fd_pr__res_xhigh_po*mismatch_factor*MC_MM_SWITCH*AGAUSS(0,1.0,1)/sqrt(w*l*mult))}
+rend1 r0 t1 reshead_nv r = {rhead}
+rend2 t2 r1 reshead_nv r = {rhead}
+xc0 r0 sub sky130_fd_pr__model__parasitic__cap_p2ps w = {weff} l = {l+2.08} m = 0.5
+xc1 r1 sub sky130_fd_pr__model__parasitic__cap_p2ps w = {weff} l = {l+2.08} m = 0.5
+rbody t1 t2 resbody_nv r = {rbody*(sub1+sub2*tanh(sub3*(min(v(sub,r1)+v(sub,r1),sub4)+sub5)))/(sub1+sub2*tanh(sub3*sub5))}
+.model resbody_nv r tc1 = {-1.47e-3-5e-7*sw_sky130_fd_pr__res_xhigh_po_rs} tc2 = 2.7e-6 tnom = 25
+.model reshead_nv r tc1 = -4.3e-4 tc2 = -1.3e-5 tnom = 25
+.ends xhigh_po_novc
+"""
 
 
 def dut(netlist):
@@ -50,9 +85,10 @@ def dut(netlist):
     body = [l for l in text.splitlines() if not l.startswith((".end", "*"))]
     body = re.sub(r"\[(\d+)\]", r"_\1", "\n".join(body))
     body = body.replace(" **FLOATING", "")
+    body = body.replace(" sky130_fd_pr__res_xhigh_po_0p35 ", " xhigh_po_0p35_novc ")
     ports = list(TILE)
     path = os.path.join(RUNS, "pex_wrapped.spice")
-    text = (".option rshunt=1e12\n"
+    text = (".option rshunt=1e12\n" + XHIGH_NOVC +
             f".subckt captouch_sdm {' '.join(TILE[p] for p in ports)}\n{body}\n.ends\n")
     if not os.path.exists(path) or open(path).read() != text:
         with open(path, "w") as f:
@@ -60,11 +96,14 @@ def dut(netlist):
     return f".include {path}", ports
 
 
-def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, fclk=1e6,
+MULT = [1.0, 2.2, 4.6, 9.4]          # full scale relative to RANGE = 0 (ideal)
+
+
+def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=0, fclk=1e6,
         ncyc=200, skip=40, mode="osc"):
     include, ports = dutinfo
     which = "pex" if "pex_wrapped" in include else "sch"      # separate files per netlist
-    tag = f"{which}_{mode}_{corner}_{temp}_{vdd}_{cx * 1e12:g}p_c{comp}_g{gain}_{fclk / 1e3:g}k".replace("-", "m")
+    tag = f"{which}_{mode}_{corner}_{temp}_{vdd}_{cx * 1e12:g}p_c{comp}_g{gain}_r{rng}_{fclk / 1e3:g}k".replace("-", "m")
     deck = os.path.join(RUNS, tag + ".spice")
     T = 1 / fclk
     tr = min(T / 200, 2e-9)
@@ -81,6 +120,7 @@ def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, fclk
     tstop = (ncyc + 0.5) * T
     bits = "".join(f"VC{i} c{i} 0 {vdd if comp >> i & 1 else 0}\n" for i in range(5))
     bits += "".join(f"VG{i} g{i} 0 {vdd if gain >> i & 1 else 0}\n" for i in range(2))
+    bits += "".join(f"VR{i} r{i} 0 {vdd if rng >> i & 1 else 0}\n" for i in range(2))
     src = include.split()[-1]
     text = (f"""* captouch sigma-delta {tag}
 * dut {src} {os.path.getmtime(src):.0f} {os.path.getsize(src)}
@@ -113,6 +153,9 @@ wrdata {deck}.dat v(clk) v(bit)
     else:
         with open(deck, "w") as f:
             f.write(text)
+        for old in (deck + ".dat", deck + ".out"):     # never read a stale result
+            if os.path.exists(old):
+                os.remove(old)
         env = dict(os.environ, OMP_NUM_THREADS="1")
         out = subprocess.run([NGSPICE, "-b", deck], capture_output=True, text=True, env=env).stdout
         with open(deck + ".out", "w") as f:
@@ -121,11 +164,14 @@ wrdata {deck}.dat v(clk) v(bit)
     def g(k):
         m = re.search(rf"^{k}\s*=\s*([-+0-9.eE]+)", out, re.M)
         return float(m.group(1)) if m else None
-    r = dict(corner=corner, temp=temp, vdd=vdd, cx=cx, comp=comp, gain=gain, fclk=fclk)
+    r = dict(corner=corner, temp=temp, vdd=vdd, cx=cx, comp=comp, gain=gain, rng=rng, fclk=fclk)
     if mode == "enable":
         r.update(xoff=g("xoff"), boff=g("boff"), ioff=-(g("ioff") or 0), ion=-(g("ion") or 0))
         return r
     d = None
+    if g("iavg") is None:           # ngspice failed: no result
+        r.update(d=None, iavg=0.0)
+        return r
     try:
         rows = [l.split() for l in open(deck + ".dat")]
         t = [float(a[0]) for a in rows]
@@ -204,39 +250,98 @@ def main():
     elif mode == "corners":
         # The rescap corners move the MIM capacitance by about +-11 % against the
         # fixed electrode, i.e. the baseline by about one COMP code. As in use,
-        # COMP is recalibrated per condition until the baseline (10.4 pF) reads
-        # inside the window; then the gain is measured from 10.4 to 10.9 pF.
+        # COMP is recalibrated per condition until the baseline reads inside the
+        # window; then the gain is measured over a step of about 1/4 full scale.
+        # RANGE = 0: 10.4 pF + 0.5 pF; RANGE = 3: 26 pF + 4.7 pF (GAIN = 1).
+        rng = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+        m = MULT[rng]
+        base, step = (10.4, 0.5) if rng < 2 else (26.0, round(0.5 * m, 1))
+        comp0 = max(0, round((base + 1) / (1.05 * m)) - 1)
         conds = [(c, t, v) for c in ("tt", "ss", "ff", "sf", "fs", "ll", "hh", "ss_hh", "ff_ll")
                  for t, v in ((-40, 1.98), (27, 1.8), (85, 1.62), (-40, 1.62), (85, 1.98))]
-        comp = {cd: 10 for cd in conds}
+        comp = {cd: comp0 for cd in conds}
         final = {}
         for _ in range(4):
             todo = [cd for cd in conds if cd not in final]
             if not todo:
                 break
-            res = runall(dutinfo, [dict(corner=c, temp=t, vdd=v, cx=10.4e-12, comp=comp[(c, t, v)])
-                                   for c, t, v in todo])
+            res = runall(dutinfo, [dict(corner=c, temp=t, vdd=v, cx=base * 1e-12, comp=comp[(c, t, v)],
+                                        rng=rng) for c, t, v in todo])
             for cd, r in zip(todo, res):
-                if r["d"] is None or 0.05 < r["d"] < 0.6:
+                if r["d"] is None or 0.05 < r["d"] < 0.6 or (comp[cd] == 0 and r["d"] <= 0.05):
                     final[cd] = r
                 else:
                     comp[cd] += 1 if r["d"] >= 0.6 else -1
-        hi = runall(dutinfo, [dict(corner=c, temp=t, vdd=v, cx=10.9e-12, comp=comp[(c, t, v)])
-                              for c, t, v in conds])
-        print(f"{'corner':7}{'T':>5}{'VDD':>6}{'COMP':>6}{'D(10.4p)':>10}{'D(10.9p)':>10}{'gain/pF':>9}{'I [uA]':>8}")
+        hi = runall(dutinfo, [dict(corner=c, temp=t, vdd=v, cx=(base + step) * 1e-12,
+                                   comp=comp[(c, t, v)], rng=rng) for c, t, v in conds])
+        print(f"RANGE = {rng}, GAIN = 1, baseline {base} pF, step {step} pF")
+        print(f"{'corner':7}{'T':>5}{'VDD':>6}{'COMP':>6}{'D(base)':>9}{'D(+step)':>10}"
+              f"{'FS/pF':>8}{'FS [pF]':>9}{'I [uA]':>8}")
         ks = []
         for cd, b in zip(conds, hi):
             a = final.get(cd)
             ok = a is not None and a["d"] is not None and b["d"] is not None
-            k = (b["d"] - a["d"]) / 0.5 if ok else 0
-            ok = ok and 0.05 < a["d"] < 0.6 and 0.36 < k < 0.60
+            k = (b["d"] - a["d"]) / step if ok else 0
+            # gain window: nominal 0.48 /pF before layout, 0.40 after (routing
+            # capacitance), times 0.9 .. 1.12 for the MIM corners (+-11 %)
+            ok = ok and 0.05 < a["d"] < 0.6 and 0.30 < k * m < 0.60
             bad += not ok
             ks.append(k)
-            print(f"{cd[0]:7}{cd[1]:5}{cd[2]:6}{comp[cd]:6}{(a or {}).get('d') or 0:10.3f}{b['d'] or 0:10.3f}"
-                  f"{k:9.3f}{(a or b)['iavg'] * 1e6:8.1f}{'' if ok else '  FAIL'}")
-        print(f"gain = {min(ks):.3f} .. {max(ks):.3f} of full scale per pF (GAIN = 1); "
+            print(f"{cd[0]:7}{cd[1]:5}{cd[2]:6}{comp[cd]:6}{(a or {}).get('d') or 0:9.3f}{b['d'] or 0:10.3f}"
+                  f"{k:8.4f}{1 / k if k > 0 else 0:9.2f}{(a or b)['iavg'] * 1e6:8.1f}{'' if ok else '  FAIL'}")
+        print(f"gain = {min(ks):.4f} .. {max(ks):.4f} of full scale per pF, full scale "
+              f"{1 / max(ks):.2f} .. {1 / min(ks) if min(ks) > 0 else float('inf'):.2f} pF (GAIN = 1); "
               f"COMP = {min(comp.values())} .. {max(comp.values())}")
         print(f"{len(conds) - bad}/{len(conds)} conditions passed")
+    elif mode == "range":
+        # per RANGE: calibrate COMP on a baseline electrode, then three points
+        # across the range (GAIN = 1) give full scale and linearity; RANGE = 3
+        # also at GAIN = 3, the widest setting
+        def setting(rng, gain, base):
+            m = MULT[rng]
+            comp = max(0, round((base + 1) / (1.05 * m)) - 1)
+            fs = 1.05 * m * (gain + 1)
+            for _ in range(5):
+                d0 = run(dutinfo, cx=base * 1e-12, comp=comp, gain=gain, rng=rng)["d"]
+                # window wider than one COMP step (1/(GAIN + 1)), so this converges
+                if d0 is None or 0.02 <= d0 <= 0.55 or (comp == 0 and d0 < 0.02):
+                    break
+                comp += 1 if d0 > 0.55 else -1
+            return rng, gain, base, comp, d0, fs
+        sets = [(0, 1, 10.4), (1, 1, 10.4), (2, 1, 26.0), (3, 1, 26.0), (3, 3, 26.0)]
+        with ThreadPoolExecutor(max_workers=JOBS) as ex:
+            cal = list(ex.map(lambda a: setting(*a), sets))
+        if any(c[4] is None for c in cal):
+            sys.exit("FAIL: no usable operating point")
+        jobs = []
+        for rng, gain, base, comp, d0, fs in cal:
+            # place the points from the calibrated baseline with the ideal slope
+            jobs += [dict(cx=(base + (dd - d0) * fs) * 1e-12, comp=comp, gain=gain, rng=rng)
+                     for dd in (0.2, 0.5, 0.8)]
+        res = runall(dutinfo, jobs)
+        print(f"{'RANGE':>5}{'GAIN':>5}{'COMP':>5}{'Cx [pF]':>24}{'density':>22}{'FS [pF]':>9}"
+              f"{'x RANGE0':>9}{'ideal':>7}{'lin.err':>8}")
+        fs0 = None
+        for i, (rng, gain, base, comp, d0, fs) in enumerate(cal):
+            rr = res[3 * i:3 * i + 3]
+            if any(r["d"] is None for r in rr):
+                bad += 1
+                print(f"{rng:5}{gain:5}{comp:5}  missing data  FAIL")
+                continue
+            xs = [r["cx"] * 1e12 for r in rr]
+            ds = [r["d"] for r in rr]
+            k, err = fit(xs, ds)
+            fsm = 1 / k if k > 0 else float("inf")
+            if (rng, gain) == (0, 1):
+                fs0 = fsm
+            ratio = fsm / fs0 / (gain + 1) * 2 if fs0 else 0
+            ok = k > 0 and err < 0.03 and all(0.0 < d < 1.0 for d in ds) and \
+                0.85 < ratio / MULT[rng] < 1.15
+            bad += not ok
+            print(f"{rng:5}{gain:5}{comp:5}{' '.join(f'{x:7.2f}' for x in xs):>24}"
+                  f"{' '.join(f'{d:6.3f}' for d in ds):>22}{fsm:9.2f}{ratio:9.2f}{MULT[rng]:7.1f}"
+                  f"{err:8.3f}{'' if ok else '  FAIL'}")
+        print(f"{len(cal) - bad}/{len(cal)} settings passed")
     elif mode == "clock":
         # small and large electrode; COMP calibrated once at 250 kHz, as in use
         comps = {}

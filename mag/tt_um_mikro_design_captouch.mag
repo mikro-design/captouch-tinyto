@@ -1,11 +1,11 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1795303331
+timestamp 1795348809
 << checkpaint >>
 rect 2054 45412 31802 46412
-rect -1060 39252 31802 45412
-rect -1060 22460 32720 39252
+rect -1060 41172 31802 45412
+rect -1060 22460 32720 41172
 rect -1060 -260 32700 22460
 rect 2054 -940 32700 -260
 rect 2054 -1260 31802 -940
@@ -488,12 +488,12 @@ rect 940 41032 1060 41060
 rect 940 40968 968 41032
 rect 1032 40968 1060 41032
 rect 940 40940 1060 40968
-rect 360 35494 440 35498
-rect 340 35486 1720 35494
-rect 340 35422 368 35486
-rect 432 35422 1720 35486
-rect 340 35414 1720 35422
-rect 360 35410 440 35414
+rect 360 37414 440 37418
+rect 340 37406 1720 37414
+rect 340 37342 368 37406
+rect 432 37342 1720 37406
+rect 340 37334 1720 37342
+rect 360 37330 440 37334
 rect 960 27494 1040 27498
 rect 940 27486 1600 27494
 rect 940 27422 968 27486
@@ -534,16 +534,16 @@ rect 968 40972 972 41028
 rect 972 40972 1028 41028
 rect 1028 40972 1032 41028
 rect 968 40968 1032 40972
-rect 368 35422 432 35486
+rect 368 37342 432 37406
 rect 968 27422 1032 27486
 << metal4 >>
 rect 200 41576 600 44152
 rect 200 41512 368 41576
 rect 432 41512 600 41576
-rect 200 35486 600 41512
-rect 200 35422 368 35486
-rect 432 35422 600 35486
-rect 200 1000 600 35422
+rect 200 37406 600 41512
+rect 200 37342 368 37406
+rect 432 37342 600 37406
+rect 200 1000 600 37342
 rect 800 41032 1200 44152
 rect 6134 41700 6194 45152
 rect 6686 41700 6746 45152
@@ -670,8 +670,8 @@ rect 20486 44952 20546 45152
 rect 21038 44952 21098 45152
 rect 21590 44952 21650 45152
 rect 22142 44952 22202 45152
-rect 22694 44952 22754 45152
-rect 23246 44952 23306 45152
+rect 22694 40800 22754 45152
+rect 23246 40800 23306 45152
 rect 23798 40800 23858 45152
 rect 24350 40800 24410 45152
 rect 24902 40800 24962 45152
@@ -683,16 +683,18 @@ rect 27662 40800 27722 45152
 rect 28214 44952 28274 45152
 rect 28766 40800 28826 45152
 rect 29318 44952 29378 45152
-rect 18820 37912 18900 40800
-rect 23788 37912 23868 40800
-rect 24340 37912 24420 40800
-rect 24892 37912 24972 40800
-rect 25444 37912 25524 40800
-rect 25996 37912 26076 40800
-rect 26548 37912 26628 40800
-rect 27100 37912 27180 40800
-rect 27652 37912 27732 40800
-rect 28756 37912 28836 40800
+rect 18820 39832 18900 40800
+rect 22684 39832 22764 40800
+rect 23236 39832 23316 40800
+rect 23788 39832 23868 40800
+rect 24340 39832 24420 40800
+rect 24892 39832 24972 40800
+rect 25444 39832 25524 40800
+rect 25996 39832 26076 40800
+rect 26548 39832 26628 40800
+rect 27100 39832 27180 40800
+rect 27652 39832 27732 40800
+rect 28756 39832 28836 40800
 rect 800 27422 968 27486
 rect 1032 27422 1200 27486
 rect 800 1320 1200 27422
@@ -723,287 +725,287 @@ rect 22634 0 22814 200
 rect 26498 0 26678 200
 rect 30362 0 30542 320
 use captouch_sdm_caps  caps
-timestamp 1795303330
+timestamp 1795348808
 transform 1 0 1500 0 1 1200
 box 0 -120 28052 21920
 use captouch_sdm_core  core
-timestamp 1795303331
+timestamp 1795348809
 transform 1 0 1400 0 1 23943
-box 60 -223 30060 14049
+box 60 -223 30060 15969
 use sky130_fd_sc_hd__fill_2  tfill0 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 6325 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill1
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 6877 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill2
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 7429 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill3
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 7981 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill4
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 8533 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill5
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 9085 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill6
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 9637 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill7
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 10189 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill8
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 10741 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill9
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 11293 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill10
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 11845 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill11
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 12397 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill12
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 12949 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill13
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 13501 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill14
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 14053 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill15
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 14605 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill16
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 15157 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill17
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 15709 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill18
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 16261 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill19
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 16813 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill20
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 17365 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__fill_2  tfill21
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 17917 0 1 41000
 box -38 -48 222 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap0 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 5865 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap1
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 6233 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap2
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 6785 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap3
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 7337 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap4
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 7889 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap5
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 8441 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap6
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 8993 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap7
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 9545 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap8
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 10097 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap9
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 10649 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap10
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 11201 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap11
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 11753 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap12
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 12305 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap13
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 12857 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap14
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 13409 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap15
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 13961 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap16
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 14513 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap17
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 15065 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap18
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 15617 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap19
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 16169 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap20
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 16721 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap21
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 17273 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap22
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 17825 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__tapvpwrvgnd_1  ttap23
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 18377 0 1 41000
 box -38 -48 130 592
 use sky130_fd_sc_hd__conb_1  xtie0 $PDKPATH/libs.ref/sky130_fd_sc_hd/mag
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 5957 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie1
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 6509 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie2
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 7061 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie3
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 7613 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie4
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 8165 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie5
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 8717 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie6
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 9269 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie7
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 9821 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie8
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 10373 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie9
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 10925 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie10
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 11477 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie11
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 12029 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie12
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 12581 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie13
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 13133 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie14
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 13685 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie15
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 14237 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie16
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 14789 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie17
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 15341 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie18
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 15893 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie19
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 16445 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie20
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 16997 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie21
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 17549 0 1 41000
 box -38 -48 314 592
 use sky130_fd_sc_hd__conb_1  xtie22
-timestamp 1759091000
+timestamp 1752481779
 transform 1 0 18101 0 1 41000
 box -38 -48 314 592
 << labels >>

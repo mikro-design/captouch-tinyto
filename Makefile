@@ -2,7 +2,8 @@
 #
 #   make pdk       install the SKY130 PDK version used by the TT precheck (ciel)
 #   make netlist   netlist the xschem schematic for simulation (sim/)
-#   make sim       pre-layout sweeps: transfer function, PVT corners, clock, enable
+#   make sim       pre-layout sweeps: transfer function, RANGE settings, PVT corners
+#                  (RANGE 0 and 3), clock, enable
 #   make layout    regenerate the layout from mag/gen_layout.py
 #   make drc       magic DRC on the full tile
 #   make lvs       layout vs. xschem schematic (netgen, device sizes checked)
@@ -43,7 +44,9 @@ netlist:
 
 sim: netlist
 	$(SWEEP) captouch_sdm.spice transfer
-	$(SWEEP) captouch_sdm.spice corners
+	$(SWEEP) captouch_sdm.spice range
+	$(SWEEP) captouch_sdm.spice corners 0
+	$(SWEEP) captouch_sdm.spice corners 3
 	$(SWEEP) captouch_sdm.spice clock
 	$(SWEEP) captouch_sdm.spice enable
 
@@ -71,7 +74,9 @@ pex:
 	rm -rf $(BUILD)/pex && mkdir -p $(BUILD)/pex
 	cd $(BUILD)/pex && PEX=1 MAGDIR=$(CURDIR)/mag $(MAGIC_BATCH) $(CURDIR)/mag/extract.tcl > extract.log 2>&1
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice transfer
-	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice corners
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice range
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice corners 0
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice corners 3
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice clock
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice enable
 

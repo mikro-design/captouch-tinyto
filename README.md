@@ -7,7 +7,8 @@ switched-capacitor sigma-delta (charge-balance) modulator. The electrode on
 `ua[0]` is charged and dumped into a virtual-ground integrator every clock
 cycle. A programmable capacitor DAC subtracts the untouched electrode's
 charge, so a touch of a fraction of a pF swings the output bitstream on
-`uo_out[0]` across a large part of its range. Built as a custom-GDS analog
+`uo_out[0]` across a large part of its range. `GAIN` and `RANGE` set the
+full scale from 1.3 pF up to about 49 pF. Built as a custom-GDS analog
 project for a Tiny Tapeout SKY130 shuttle, starting from
 [TinyTapeout/ttsky-analog-template](https://github.com/TinyTapeout/ttsky-analog-template).
 
@@ -19,8 +20,9 @@ project for a Tiny Tapeout SKY130 shuttle, starting from
 | `ua[0]` | Touch electrode |
 | `clk` | Modulator clock, one sample per cycle (500 kHz recommended, 1 MHz max) |
 | `ui_in[0]` | EN: 1 = run, 0 = stop, electrode grounded |
-| `ui_in[5:1]` | COMP[4:0]: baseline compensation, 0.2 pF per LSB; each LSB cancels about 1.2 pF of electrode (after layout) |
-| `ui_in[7:6]` | GAIN[1:0]: full scale ≈ (GAIN + 1) × 1.2 pF of electrode capacitance |
+| `ui_in[5:1]` | COMP[4:0]: baseline compensation, 0.2 pF per LSB; each LSB cancels about 1.2 pF × M of electrode (after layout) |
+| `ui_in[7:6]` | GAIN[1:0]: full scale ≈ (GAIN + 1) × 1.2 pF × M of electrode capacitance |
+| `uio_in[1:0]` | RANGE[1:0]: VCM = VDPWR / 6, 12, 24 or 48, so M = 1, 2.2, 4.6 or 9.4 (full scale 2.5, 5.6, 12, 25 pF at GAIN = 1; up to 49 pF at GAIN = 3) |
 | `uo_out[0]` | BIT: 1-bit output; its density of ones rises linearly with the electrode capacitance above the `COMP` baseline |
 
 Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
@@ -33,7 +35,7 @@ Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
 | `xschem/tt_um_mikro_design_captouch.sch` | Top level with all TT pins, the modulator, and tie cells for unused outputs |
 | `mag/gen_layout.py` | Layout generator. Builds device cells, the core, the MIM capacitor bank and the full tile in magic |
 | `mag/*.mag` | Generated layout. Commit it, but edit the generator rather than the `.mag` files |
-| `sim/sweep.py` | ngspice sweeps: transfer function, PVT corners, clock rate, enable/disable |
+| `sim/sweep.py` | ngspice sweeps: transfer function, RANGE settings, PVT corners, clock rate, enable/disable |
 | `gds/`, `lef/` | Exported layout and abstract. **Commit these**; CI builds from them |
 | `src/project.v` | Blackbox Verilog stub declaring the macro's ports |
 | `docs/` | Datasheet source for the Tiny Tapeout website |
@@ -53,7 +55,8 @@ Override tool paths or the PDK location with `make MAGIC=... NETGEN=... PDK_ROOT
 ## Flow
 
 ```sh
-make sim        # pre-layout: transfer function, 45 PVT conditions, clock rate, enable
+make sim        # pre-layout: transfer, RANGE settings, 45 PVT conditions at RANGE 0
+                #   and 3, clock rate, enable
 make layout     # regenerate mag/*.mag from mag/gen_layout.py
 make drc        # magic DRC, full rules
 make lvs        # extracted layout vs. xschem netlist (netgen), device sizes checked
@@ -76,12 +79,14 @@ LVS fails if they disagree, including on device sizes.
 
 Layout scheme:
 
-- **Core** (transistors, resistors, standard cells): each device terminal
-  gets a via1 and a met2 stub into one horizontal channel, and each net owns
-  one met3 track there. Bottom-row-only nets take the low tracks and
-  PMOS-only nets the high ones, so stubs from the two rows can share x
-  positions without overlapping. The generator refuses to write a layout in
-  which two stubs could touch.
+- **Core**: a bottom row of resistors and NMOS, a top row of PMOS and
+  standard cells, and a routing channel between them. Each device terminal
+  gets a via1 and a met2 stub into the channel, and each net owns one met3
+  track there. Bottom-row-only nets take the low tracks and top-row-only
+  nets the high ones, so stubs from the two rows can share x positions
+  without overlapping. Where a standard cell's stub would still hit one, a
+  fill cell shifts it. The generator refuses to write a layout in which two
+  stubs could touch.
 - **Capacitor bank** (MIM, met3/met4): columns of plates, right-aligned.
   Grounded bottom plates merge on the right and run down to a met4 ground
   bus. Top plates leave through a corridor on the left of each column and
