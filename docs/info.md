@@ -113,9 +113,9 @@ Transfer after layout (extracted parasitics), `GAIN = 1`, `RANGE = 0`,
 | Sensitivity at `RANGE = 0`, `GAIN` = 0 / 1 / 3 (FS per pF) | 0.91 / 0.45 / 0.23 | 0.78 / 0.40 / 0.20  |
 | Deviation from a straight line, 15–85 % of full scale, every `RANGE` | ≤ 0.2 % | ≤ 0.5 %            |
 | One `COMP` step at `RANGE = 0` (x M at other settings)   | 1.1 pF             | 1.15 pF               |
-| Full scale over MOS corners, -40 to 85 °C, 1.62 to 1.98 V, `RANGE` 0 / 3 | 2.1–2.3 / 20.3–22.1 pF | 2.4–2.6 / 23.5–25.1 pF |
+| Full scale over MOS corners, -40 to 85 °C, 1.62 to 1.98 V, `RANGE` 0 / 3 | 2.1–2.3 / 20.3–21.5 pF | 2.4–2.6 / 23.5–25.1 pF |
 | Baseline shift over the same, `COMP` fixed, `RANGE` 0 / 3 | ±0.026 / ±0.016 FS | ±0.019 / ±0.010 FS (±0.05 / ±0.23 pF) |
-| Full scale over MIM capacitor corners (±11 %), `RANGE` 0 / 3 | 1.9–2.6 / 17.9–24.3 pF | 2.2–3.0 / 22.1–28.9 pF |
+| Full scale over MIM capacitor corners (±11 %), `RANGE` 0 / 3 | 1.9–2.6 / 17.9–24.3 pF | 2.2–3.0 / 21.5–28.9 pF |
 | `COMP` needed, all corners: 10.4 pF at `RANGE = 0` / 26 pF at `RANGE = 3` | 9–11 / 2 | 8–10 / 1–2 |
 | Supply current, 1 MHz clock (all corners)                | 42.5 µA (27–60)    | 43.5 µA (28–62)       |
 | Supply current, `EN = 0`                                 | 0.2 nA             | 1.1 nA                |
@@ -132,11 +132,10 @@ The low `VCM` of the wide settings does not hurt the loop: at `RANGE = 3`
 temperature and supply. Random mismatch (Monte Carlo) was not simulated;
 see the offset note above for its effect on the gain.
 
-The post-layout runs use the PDK's xhigh_po resistor model without the
-voltage coefficient of its body resistance (`sim/sweep.py` explains why).
-With the full model, 2 of the 90 corner conditions settled on an
-unphysical solution, with the divider taps at up to 93 V. Every other run
-gives identical results with either model.
+All runs use the PDK models unchanged, with `reltol = 1e-4`. At the default
+`1e-3`, 2 of the 90 post-layout corner runs (ff, -40 °C, 1.98 V) jumped in
+one time step to a second solution of the xhigh_po equations, which exists
+only above about 43 V per resistor segment (`sim/sweep.py` explains).
 
 Clock rate: from 250 kHz to 1 MHz the gain stays within 0.39–0.41 /pF after
 layout (`RANGE = 0`), for 4 pF and 30 pF electrodes. With a 30 pF electrode

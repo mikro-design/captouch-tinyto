@@ -43,37 +43,6 @@ TILE = {"VDPWR": "VDPWR", "VGND": "VGND", "EN": "ui_in_0", "CLK": "clk", "X": "u
         "G0": "ui_in_6", "G1": "ui_in_7", "R0": "uio_in_0", "R1": "uio_in_1"}
 
 
-# The PDK's xhigh_po model (libs.tech/combined) without the voltage
-# coefficient of its body resistance; everything else - sheet and head
-# resistance, temperature coefficients, process corners, mismatch, substrate
-# term, capacitance - is copied unchanged. That coefficient,
-# 1.1228 - 0.1228 * sqrt(1 + (1.304 |V| Efac)^2), turns negative above about
-# 43 V across one L = 2.42 um segment, and with the parasitic coupling of the
-# extracted netlist ngspice now and then settles on such an unphysical
-# solution (divider taps at tens of volts, the loop then stuck). Each segment
-# here sees at most 0.04 V, where the term changes R by a few ppm. Used for
-# the extracted netlist only.
-XHIGH_NOVC = """.subckt xhigh_po_0p35_novc r0 r1 sub mult=1 l=1
-x0 r0 r1 sub xhigh_po_novc l=l w=0.35 mult=mult
-.ends xhigh_po_0p35_novc
-.subckt xhigh_po_novc r0 r1 sub mult=1 w=1 l=1
-.param leff = {l-0.0592} weff = {w-0.056+2*sw_polycd}
-+ sub1 = 1.2 sub2 = 41.26e-3 sub3 = 8.697e-3 sub4 = 24 sub5 = 39.86
-+ rhead0 = {188.2/(weff-0.0672*max(0.69-w,0)+1.41)}
-+ rbody0 = {sw_sky130_fd_pr__res_xhigh_po_rs*leff/(weff-0.0672*max(0.69-w,0))}
-+ rhead = {rhead0*sw_poly_head_res*(1+sw_mm_sky130_fd_pr__res_generic_po_head*mismatch_factor*MC_MM_SWITCH*AGAUSS(0,1.0,1)/sqrt(w*mult))}
-+ rbody = {rbody0*(1+sw_mm_sky130_fd_pr__res_xhigh_po*mismatch_factor*MC_MM_SWITCH*AGAUSS(0,1.0,1)/sqrt(w*l*mult))}
-rend1 r0 t1 reshead_nv r = {rhead}
-rend2 t2 r1 reshead_nv r = {rhead}
-xc0 r0 sub sky130_fd_pr__model__parasitic__cap_p2ps w = {weff} l = {l+2.08} m = 0.5
-xc1 r1 sub sky130_fd_pr__model__parasitic__cap_p2ps w = {weff} l = {l+2.08} m = 0.5
-rbody t1 t2 resbody_nv r = {rbody*(sub1+sub2*tanh(sub3*(min(v(sub,r1)+v(sub,r1),sub4)+sub5)))/(sub1+sub2*tanh(sub3*sub5))}
-.model resbody_nv r tc1 = {-1.47e-3-5e-7*sw_sky130_fd_pr__res_xhigh_po_rs} tc2 = 2.7e-6 tnom = 25
-.model reshead_nv r tc1 = -4.3e-4 tc2 = -1.3e-5 tnom = 25
-.ends xhigh_po_novc
-"""
-
-
 def dut(netlist):
     """Return (include line, port order) for a subckt captouch_sdm."""
     text = open(netlist).read()
@@ -85,10 +54,9 @@ def dut(netlist):
     body = [l for l in text.splitlines() if not l.startswith((".end", "*"))]
     body = re.sub(r"\[(\d+)\]", r"_\1", "\n".join(body))
     body = body.replace(" **FLOATING", "")
-    body = body.replace(" sky130_fd_pr__res_xhigh_po_0p35 ", " xhigh_po_0p35_novc ")
     ports = list(TILE)
     path = os.path.join(RUNS, "pex_wrapped.spice")
-    text = (".option rshunt=1e12\n" + XHIGH_NOVC +
+    text = (".option rshunt=1e12\n"
             f".subckt captouch_sdm {' '.join(TILE[p] for p in ports)}\n{body}\n.ends\n")
     if not os.path.exists(path) or open(path).read() != text:
         with open(path, "w") as f:
@@ -138,7 +106,11 @@ Cx pad 0 {cx}
 Cload bit 0 2p
 X1 {' '.join(PORTMAP[p] for p in ports)} captouch_sdm
 * gear: trapezoidal integration rings on fast switching edges
-.option method=gear
+* reltol 1e-4: at the default 1e-3 a fast clock edge (ff, -40 C, 1.98 V) can
+* move the 8 nodes of the lower xhigh_po divider by tens of volts in one
+* step; above about 43 V per segment the PDK model's resistance goes
+* negative and the run stays on that second, unphysical solution
+.option method=gear reltol=1e-4
 .control
 tran {T / 100} {tstop} uic
 wrdata {deck}.dat v(clk) v(bit)
