@@ -4,10 +4,15 @@
 #   make netlist   netlist the xschem schematic for simulation (sim/)
 #   make sim       pre-layout sweeps: transfer function, RANGE settings, PVT corners
 #                  (RANGE 0 and 3), clock, enable
+#   make mc        pre-layout Monte Carlo mismatch, 100 samples at RANGE 0 and 3
+#   make noise     pre-layout transient noise: resolution of a reading (hours)
+#   make read      readout testbench: counts for 15/16/17 and 35/36/37 pF electrodes,
+#                  pre-layout, and after layout if `make pex` has extracted the tile
 #   make layout    regenerate the layout from mag/gen_layout.py
 #   make drc       magic DRC on the full tile
 #   make lvs       layout vs. xschem schematic (netgen, device sizes checked)
-#   make pex       post-layout sweeps on the extracted tile (with parasitics)
+#   make pex       post-layout sweeps and 30-sample Monte Carlo on the extracted
+#                  tile (wire R and C)
 #   make gds       export gds/ and lef/ (commit these)
 #   make all       layout drc lvs gds
 #   make magic / make xschem   open the tools
@@ -32,7 +37,7 @@ MAGIC_BATCH = $(MAGIC) -dnull -noconsole -rcfile $(CURDIR)/mag/.magicrc
 XSCHEM_NET  = cd xschem && $(XSCHEM) -n -s -q -x
 SWEEP       = cd sim && $(PYTHON) sweep.py
 
-.PHONY: all pdk netlist sim layout drc lvs pex gds magic xschem clean
+.PHONY: all pdk netlist sim mc noise read layout drc lvs pex gds magic xschem clean
 
 all: layout drc lvs gds
 
@@ -49,6 +54,17 @@ sim: netlist
 	$(SWEEP) captouch_sdm.spice corners 3
 	$(SWEEP) captouch_sdm.spice clock
 	$(SWEEP) captouch_sdm.spice enable
+
+mc: netlist
+	$(SWEEP) captouch_sdm.spice mc 0 100
+	$(SWEEP) captouch_sdm.spice mc 3 100
+
+noise: netlist
+	cd sim && $(PYTHON) noise.py captouch_sdm.spice
+
+read: netlist
+	$(SWEEP) captouch_sdm.spice read
+	if [ -f $(BUILD)/pex/$(TOP).pex.spice ]; then $(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice read; fi
 
 layout:
 	cd mag && $(PYTHON) gen_layout.py
@@ -73,12 +89,15 @@ lvs:
 pex:
 	rm -rf $(BUILD)/pex && mkdir -p $(BUILD)/pex
 	cd $(BUILD)/pex && PEX=1 MAGDIR=$(CURDIR)/mag $(MAGIC_BATCH) $(CURDIR)/mag/extract.tcl > extract.log 2>&1
+	$(PYTHON) mag/pex_fix.py $(BUILD)/pex/$(TOP).rc.spice $(BUILD)/pex/$(TOP).c.spice > $(BUILD)/pex/$(TOP).pex.spice
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice transfer
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice range
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice corners 0
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice corners 3
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice clock
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice enable
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice mc 0 30
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice mc 3 30
 
 gds:
 	mkdir -p gds lef

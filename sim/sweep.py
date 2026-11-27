@@ -8,6 +8,11 @@
                                       process x temperature x supply: density and gain
   python3 sweep.py NETLIST clock      clock rate x electrode size
   python3 sweep.py NETLIST enable     EN low: electrode grounded, BIT low, supply off
+  python3 sweep.py NETLIST mc RANGE [N] [SEED0]
+                                      Monte Carlo mismatch (tt_mm, 27 C, 1.8 V): N samples,
+                                      COMP calibrated per sample, then the gain
+  python3 sweep.py NETLIST read [N]   readout: ones counted in N cycles (default 1024)
+                                      for 15/16/17 pF and 35/36/37 pF electrodes
 
 NETLIST is either the xschem netlist of captouch_sdm (`make netlist`) or the
 flat parasitic extraction of the full tile (`make pex`), which is wrapped
@@ -65,13 +70,31 @@ def dut(netlist):
 
 
 MULT = [1.0, 2.2, 4.6, 9.4]          # full scale relative to RANGE = 0 (ideal)
+# Supply draw of a valid run (VDPWR drives the circuit; healthy runs draw
+# 27..62 uA). The stock xhigh_po model's body resistance,
+#   rbody * (1.1228 - 0.1228 * sqrt(1 + (1.304 * |V| * Efac)^2)),
+# reaches zero at 43 V for a 0.35 x 2.42 um segment (131 V at L = 10) and is
+# negative above. The circuit equations therefore have a second, unphysical
+# solution with the divider at hundreds of volts; on it the negative segment
+# is a power source and the supply current reverses (mA into VDPWR). A Newton
+# iteration can land there at a clock edge (seen once at reltol 1e-4: hh,
+# -40 C, 1.62 V, RANGE 3: V48 from 0.03 V to 44 V in one 31 ps step). Such a
+# run is not a solution of the physical circuit: it is redone at reltol 1e-5
+# under its own tag and listed at the end of the output.
+IDRAW_OK = (5e-6, 300e-6)
+RETRIED = []
 
 
 def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=0, fclk=1e6,
-        ncyc=200, skip=40, mode="osc"):
+        ncyc=200, skip=40, mode="osc", seed=None, extra="", xgnd="0", reltol="1e-4"):
     include, ports = dutinfo
-    which = "pex" if "pex_wrapped" in include else "sch"      # separate files per netlist
+    # separate files per netlist
+    which = "pex" if os.path.basename(include.split()[-1]).startswith("pex") else "sch"
     tag = f"{which}_{mode}_{corner}_{temp}_{vdd}_{cx * 1e12:g}p_c{comp}_g{gain}_r{rng}_{fclk / 1e3:g}k".replace("-", "m")
+    if seed is not None:            # mismatch sample: same seed, same devices
+        tag += f"_s{seed}"
+    if reltol != "1e-4":            # rerun of a run that left the physical solution
+        tag += f"_rt{reltol}".replace("-", "m")
     deck = os.path.join(RUNS, tag + ".spice")
     T = 1 / fclk
     tr = min(T / 200, 2e-9)
@@ -90,8 +113,14 @@ def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=
     bits += "".join(f"VG{i} g{i} 0 {vdd if gain >> i & 1 else 0}\n" for i in range(2))
     bits += "".join(f"VR{i} r{i} 0 {vdd if rng >> i & 1 else 0}\n" for i in range(2))
     src = include.split()[-1]
+    out = f"wrdata {deck}.dat v(clk) v(bit)\n{meas}"
+    if ncyc > 1000:         # long (noise) runs: measure first, then write a 10 ns grid only
+        out = f"{meas}linearize v(clk) v(bit)\nwrdata {deck}.dat v(clk) v(bit)\n"
+    # noise runs (8000+ cycles) keep only what they read: with every node vector
+    # in memory one run grew past 6 GB and eight of them filled RAM and swap
+    keep = "save v(clk) v(bit) i(VDD)\n" if mode in ("noise", "quiet") else ""
     text = (f"""* captouch sigma-delta {tag}
-* dut {src} {os.path.getmtime(src):.0f} {os.path.getsize(src)}
+{f".option seed={seed}" + chr(10) if seed is not None else ""}* dut {src} {os.path.getmtime(src):.0f} {os.path.getsize(src)}
 .lib {LIB} {corner}
 .include {STDCELLS}
 {include}
@@ -101,20 +130,20 @@ VEN en 0 {ven}
 VCK clk 0 PULSE(0 {vdd} {T / 2} {tr} {tr} {T / 2 - tr} {T})
 {bits}* TT analog pin path (< 500 ohm, a few pF) and the electrode
 Rpad x pad 500
-Cpin x 0 1p
-Cx pad 0 {cx}
+Cpin x {xgnd} 1p
+Cx pad {xgnd} {cx}
 Cload bit 0 2p
 X1 {' '.join(PORTMAP[p] for p in ports)} captouch_sdm
-* gear: trapezoidal integration rings on fast switching edges
+{extra}* gear: trapezoidal integration rings on fast switching edges
 * reltol 1e-4: at the default 1e-3 a fast clock edge (ff, -40 C, 1.98 V) can
 * move the 8 nodes of the lower xhigh_po divider by tens of volts in one
 * step; above about 43 V per segment the PDK model's resistance goes
 * negative and the run stays on that second, unphysical solution
-.option method=gear reltol=1e-4
+* klu: sparse solver for the R+C extraction (same results, about 2x faster)
+.option method=gear reltol={reltol} klu
 .control
-tran {T / 100} {tstop} uic
-wrdata {deck}.dat v(clk) v(bit)
-{meas}.endc
+{keep}tran {T / 100} {tstop} uic
+{out}.endc
 .end
 """)
     # reuse an earlier run of the identical deck (same DUT file, same settings)
@@ -145,17 +174,27 @@ wrdata {deck}.dat v(clk) v(bit)
         r.update(d=None, iavg=0.0)
         return r
     try:
-        rows = [l.split() for l in open(deck + ".dat")]
-        t = [float(a[0]) for a in rows]
-        ck = [float(a[1]) for a in rows]
-        bt = [float(a[3]) for a in rows]
         # BIT just before each rising clock edge: the decision used in that phi2
-        smp = [1 if bt[i - 1] > vdd / 2 else 0 for i in range(1, len(t))
-               if ck[i - 1] < vdd / 2 <= ck[i]][skip:]
+        smp, ck0, bt0 = [], None, None
+        with open(deck + ".dat") as fh:          # streamed: long noise runs are large
+            for line in fh:
+                a = line.split()
+                ck, bt = float(a[1]), float(a[3])
+                if ck0 is not None and ck0 < vdd / 2 <= ck:
+                    smp.append(1 if bt0 > vdd / 2 else 0)
+                ck0, bt0 = ck, bt
+        smp = smp[skip:]
         d = sum(smp) / len(smp) if len(smp) > 20 else None
+        r["bits"] = smp
     except OSError:
         pass
     r.update(d=d, iavg=-(g("iavg") or 0))
+    if not IDRAW_OK[0] < r["iavg"] < IDRAW_OK[1]:   # off the physical solution (see IDRAW_OK)
+        if reltol == "1e-4":
+            RETRIED.append(f"{tag}: {r['iavg'] * 1e6:.1f} uA")
+            return run(dutinfo, corner, temp, vdd, cx, comp, gain, rng, fclk, ncyc, skip, mode,
+                       seed, extra, xgnd, reltol="1e-5")
+        r["d"] = None                               # still invalid: report as missing data
     return r
 
 
@@ -338,6 +377,95 @@ def main():
             print(f"{a['fclk'] / 1e3:8g}{a['cx'] * 1e12:9.1f}{a['comp']:6}{a['d'] or 0:9.3f}{k:9.3f}"
                   f"{'' if ok else '  FAIL'}")
         print(f"{len(res) // 2 - bad}/{len(res) // 2} passed")
+    elif mode == "mc":
+        # Random mismatch of every device (MOS Vth, MIM capacitance, xhigh_po
+        # resistance; the PDK's tt_mm section), one ngspice seed per sample. As
+        # in use, COMP is calibrated per sample until the baseline reads inside
+        # the window; then the gain is measured over the same step as `corners`.
+        rng = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+        n = int(sys.argv[4]) if len(sys.argv) > 4 else 100
+        seed0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+        m = MULT[rng]
+        base, step = (10.4, 0.5) if rng < 2 else (26.0, round(0.5 * m, 1))
+        comp0 = max(0, round((base + 1) / (1.05 * m)) - 1)
+        seeds = list(range(seed0, seed0 + n))
+        comp = {sd: comp0 for sd in seeds}
+        final = {}
+        for _ in range(5):
+            todo = [sd for sd in seeds if sd not in final]
+            if not todo:
+                break
+            res = runall(dutinfo, [dict(corner="tt_mm", cx=base * 1e-12, comp=comp[sd], rng=rng, seed=sd)
+                                   for sd in todo])
+            for sd, r in zip(todo, res):
+                if r["d"] is None or 0.05 < r["d"] < 0.6 or (comp[sd] == 0 and r["d"] <= 0.05) \
+                        or (comp[sd] == 31 and r["d"] >= 0.6):
+                    final[sd] = r
+                else:
+                    comp[sd] += 1 if r["d"] >= 0.6 else -1
+        hi = runall(dutinfo, [dict(corner="tt_mm", cx=(base + step) * 1e-12, comp=comp[sd], rng=rng, seed=sd)
+                              for sd in seeds])
+        print(f"RANGE = {rng}, GAIN = 1, tt_mm 27 C 1.8 V, baseline {base} pF, step {step} pF, "
+              f"seeds {seeds[0]}..{seeds[-1]}")
+        print(f"{'seed':>5}{'COMP':>6}{'D(base)':>9}{'D(+step)':>10}{'FS [pF]':>9}{'x0 [pF]':>9}")
+        fss, x0s, ks = [], [], []
+        for sd, b in zip(seeds, hi):
+            a = final.get(sd)
+            ok = a is not None and a["d"] is not None and b["d"] is not None
+            k = (b["d"] - a["d"]) / step if ok else 0
+            ok = ok and 0.05 < a["d"] < 0.6 and 0.30 < k * m < 0.60
+            bad += not ok
+            x0 = base - a["d"] / k if k > 0 else float("nan")   # electrode C read as D = 0
+            if k > 0:
+                fss.append(1 / k); x0s.append(x0 - comp[sd] * 1.05 * m); ks.append(k * m)
+            print(f"{sd:5}{comp[sd]:6}{(a or {}).get('d') or 0:9.3f}{b['d'] or 0:10.3f}"
+                  f"{1 / k if k > 0 else 0:9.2f}{x0:9.2f}{'' if ok else '  FAIL'}")
+        if fss:
+            mu = sum(fss) / len(fss)
+            sd_ = (sum((f - mu) ** 2 for f in fss) / max(1, len(fss) - 1)) ** 0.5
+            mx = sum(x0s) / len(x0s)
+            sx = (sum((x - mx) ** 2 for x in x0s) / max(1, len(x0s) - 1)) ** 0.5
+            hist = {c: list(comp.values()).count(c) for c in sorted(set(comp.values()))}
+            print(f"full scale {mu:.2f} pF, sigma {sd_:.2f} pF ({100 * sd_ / mu:.1f} %), "
+                  f"range {min(fss):.2f} .. {max(fss):.2f} pF")
+            print(f"baseline offset (x0 - COMP step x COMP) sigma {sx:.3f} pF; COMP codes {hist}")
+        print(f"{n - bad}/{n} samples passed")
+    elif mode == "read":
+        # Readout testbench: what a counter on uo_out[0] reads, the number of
+        # ones in N clock cycles (N even: the OTA chopper alternates every
+        # cycle), for 15/16/17 pF and 35/36/37 pF electrodes. First at one
+        # setting that covers all six, then at a finer setting per group.
+        # "pF read" converts each count back with a two-point calibration on the
+        # smallest and largest electrode of its group, as a user would with two
+        # known capacitors. Device noise is off (see noise.py).
+        n = int(sys.argv[3]) if len(sys.argv) > 3 else 1024
+        if n % 2:
+            sys.exit("N must be even (the chopper alternates every cycle)")
+        skip = 40
+        groups = [((15, 16, 17, 35, 36, 37), 3, 3, 1),        # electrodes, RANGE, GAIN, COMP
+                  ((15, 16, 17), 2, 1, 2),
+                  ((35, 36, 37), 3, 1, 2)]
+        jobs = [dict(cx=c * 1e-12, rng=rg, gain=gn, comp=cp, ncyc=skip + n, skip=skip)
+                for cs, rg, gn, cp in groups for c in cs]
+        res = iter(runall(dutinfo, jobs, mode="read"))
+        print(f"count = ones in {n} cycles (after {skip} to settle), 1 MHz, tt 27 C 1.8 V")
+        print(f"{'RANGE':>5}{'GAIN':>5}{'COMP':>5}{'Cx [pF]':>9}{'count':>7}{'density':>9}"
+              f"{'counts/pF':>11}{'pF read':>9}")
+        for cs, rg, gn, cp in groups:
+            rs = [next(res) for _ in cs]
+            cnt = [sum(r["bits"]) if r["d"] is not None and len(r["bits"]) == n else None
+                   for r in rs]
+            ok = all(c is not None and 0 < c < n for c in cnt)
+            k = (cnt[-1] - cnt[0]) / (cs[-1] - cs[0]) if ok else 0
+            for i, (cx, c) in enumerate(zip(cs, cnt)):
+                per = (c - cnt[i - 1]) / (cx - cs[i - 1]) if ok and i else None
+                ok = ok and (per is None or per > 4)        # 1 pF resolved by several counts
+                rd = cs[0] + (c - cnt[0]) / k if k > 0 else float("nan")
+                print(f"{rg:5}{gn:5}{cp:5}{cx:9.1f}{c if c is not None else -1:7}"
+                      f"{c / n if c is not None else float('nan'):9.4f}"
+                      f"{f'{per:.1f}' if per is not None else '':>11}{rd:9.2f}")
+            bad += not ok
+            print(f"{'':15}{'ok' if ok else 'FAIL: clipped, missing or 1 pF not resolved'}")
     elif mode == "enable":
         res = runall(dutinfo, [dict(corner=c) for c in ("tt", "ss", "ff")], mode="enable")
         print(f"{'corner':7}{'X off [V]':>11}{'BIT off [V]':>13}{'I off':>12}{'I on':>10}")
@@ -349,6 +477,9 @@ def main():
                   f"{r['ioff'] * 1e9:10.2f}nA{r['ion'] * 1e6:8.1f}uA  {'ok' if ok else 'FAIL'}")
     else:
         sys.exit(__doc__)
+    for t in dict.fromkeys(RETRIED):              # once per deck
+        print(f"rerun at reltol 1e-5 (supply draw at 1e-4 outside {IDRAW_OK[0] * 1e6:g}.."
+              f"{IDRAW_OK[1] * 1e6:g} uA, divider off the physical solution): {t}")
     sys.exit(1 if bad else 0)
 
 

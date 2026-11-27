@@ -1,0 +1,8 @@
+* ngspice settings for noise analysis (sim/noise.py): as ../.spiceinit, plus
+* enable_noisy_r, so the voltage-dependent xhigh_po body resistance (a
+* behavioural resistor) has thermal noise in .noise; it must be set before
+* the netlist is parsed
+set ngbehavior=hsa
+set ng_nomodcheck
+set num_threads=1
+set enable_noisy_r

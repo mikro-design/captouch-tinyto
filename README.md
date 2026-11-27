@@ -8,7 +8,7 @@ switched-capacitor sigma-delta (charge-balance) modulator. The electrode on
 cycle. A programmable capacitor DAC subtracts the untouched electrode's
 charge, so a touch of a fraction of a pF swings the output bitstream on
 `uo_out[0]` across a large part of its range. `GAIN` and `RANGE` set the
-full scale from 1.3 pF up to about 49 pF. Built as a custom-GDS analog
+full scale from 1.3 pF up to about 48 pF. Built as a custom-GDS analog
 project for a Tiny Tapeout SKY130 shuttle, starting from
 [TinyTapeout/ttsky-analog-template](https://github.com/TinyTapeout/ttsky-analog-template).
 
@@ -22,7 +22,7 @@ project for a Tiny Tapeout SKY130 shuttle, starting from
 | `ui_in[0]` | EN: 1 = run, 0 = stop, electrode grounded |
 | `ui_in[5:1]` | COMP[4:0]: baseline compensation, 0.2 pF per LSB; each LSB cancels about 1.2 pF × M of electrode (after layout) |
 | `ui_in[7:6]` | GAIN[1:0]: full scale ≈ (GAIN + 1) × 1.2 pF × M of electrode capacitance |
-| `uio_in[1:0]` | RANGE[1:0]: VCM = VDPWR / 6, 12, 24 or 48, so M = 1, 2.2, 4.6 or 9.4 (full scale 2.5, 5.6, 12, 25 pF at GAIN = 1; up to 49 pF at GAIN = 3) |
+| `uio_in[1:0]` | RANGE[1:0]: VCM = VDPWR / 6, 12, 24 or 48, so M = 1, 2.2, 4.6 or 9.4 (full scale 2.5, 5.7, 12, 25 pF at GAIN = 1; up to 48 pF at GAIN = 3) |
 | `uo_out[0]` | BIT: 1-bit output; its density of ones rises linearly with the electrode capacitance above the `COMP` baseline |
 
 Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
@@ -35,7 +35,9 @@ Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
 | `xschem/tt_um_mikro_design_captouch.sch` | Top level with all TT pins, the modulator, and tie cells for unused outputs |
 | `mag/gen_layout.py` | Layout generator. Builds device cells, the core, the MIM capacitor bank and the full tile in magic |
 | `mag/*.mag` | Generated layout. Commit it, but edit the generator rather than the `.mag` files |
-| `sim/sweep.py` | ngspice sweeps: transfer function, RANGE settings, PVT corners, clock rate, enable/disable |
+| `sim/sweep.py` | ngspice sweeps: transfer function, RANGE settings, PVT corners, clock rate, enable/disable, Monte Carlo mismatch, readout |
+| `sim/noise.py` | Transient noise: device noise from an ngspice `.noise` analysis plus kT/C, injected into the transient; resolution of one reading |
+| `mag/extract.tcl`, `mag/pex_fix.py` | Extraction for LVS, and for simulation with wire resistance and capacitance |
 | `gds/`, `lef/` | Exported layout and abstract. **Commit these**; CI builds from them |
 | `src/project.v` | Blackbox Verilog stub declaring the macro's ports |
 | `docs/` | Datasheet source for the Tiny Tapeout website |
@@ -57,10 +59,14 @@ Override tool paths or the PDK location with `make MAGIC=... NETGEN=... PDK_ROOT
 ```sh
 make sim        # pre-layout: transfer, RANGE settings, 45 PVT conditions at RANGE 0
                 #   and 3, clock rate, enable
+make mc         # pre-layout Monte Carlo mismatch, 100 samples at RANGE 0 and 3
+make noise      # pre-layout transient noise: resolution of one reading (hours)
+make read       # readout: counts for 15/16/17 and 35/36/37 pF electrodes
 make layout     # regenerate mag/*.mag from mag/gen_layout.py
 make drc        # magic DRC, full rules
 make lvs        # extracted layout vs. xschem netlist (netgen), device sizes checked
-make pex        # the same sweeps on the extracted tile with parasitics
+make pex        # the sweeps plus 30-sample Monte Carlo on the extracted tile
+                #   (wire resistance and capacitance)
 make gds        # write gds/ and lef/, then commit them
 make all        # layout + drc + lvs + gds
 ```

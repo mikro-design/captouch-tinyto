@@ -53,8 +53,8 @@ PMOS = [
     ("MPOFF", 0.42, 1, "PB", "EN", "VDPWR"),
     ("MPDV", 2, 0.5, "DT", "EN_N", "VDPWR"),
     ("MP5", 8, 1, "TAIL", "PB", "VDPWR"),
-    ("MP1", 4, 1, "N1", "S", "TAIL"),
-    ("MP2", 4, 1, "N2", "VCM", "TAIL"),
+    ("MP1", 8, 2, "N1", "GP1", "TAIL"),
+    ("MP2", 8, 2, "N2", "GP2", "TAIL"),
     ("MP7", 8, 1, "OUT", "PB", "VDPWR"),
     ("MCP", 0.42, 2, "CMPN", "OUT", "VDPWR"),
 ] + [(f"MPC{i}", 0.84, 0.15, f"CT{i}", "P1B", "VDPWR") for i in range(5)] + \
@@ -63,10 +63,10 @@ NMOS = [
     ("MNB0", 2, 2, "NB", "NB", "VGND"),
     ("MNOFF", 0.42, 1, "NB", "EN_N", "VGND"),
     ("MNB1", 2, 2, "PB", "NB", "VGND"),
-    ("MN3", 4, 2, "N1", "N1", "VGND"),
-    ("MN4", 4, 2, "N2", "N1", "VGND"),
-    ("MN6", 8, 2, "OUT", "N2", "VGND"),
-    ("MNZ", 1, 1, "NZ", "VDPWR", "N2"),
+    ("MN3", 4, 2, "N1", "NG", "VGND"),
+    ("MN4", 4, 2, "N2", "NG", "VGND"),
+    ("MN6", 8, 2, "OUT", "N2X", "VGND"),
+    ("MNZ", 1, 1, "NZ", "VDPWR", "N2X"),
     ("MCN", 0.42, 2, "CMPN", "OUT", "VGND"),
     ("MNOUT", 0.42, 1, "OUT", "EN_N", "VGND"),
     ("MNSOFF", 0.42, 1, "S", "EN_N", "VGND"),
@@ -77,7 +77,17 @@ NMOS = [
     ("MR2", 1, 0.5, "V24", "SL2", "VCM"),
     ("MR3", 1, 0.5, "V48", "SL3", "VCM"),
 ] + [(f"MNC{i}", 0.84, 0.15, f"CT{i}", f"TC{i}", "S") for i in range(5)] + \
-    [(f"MNF{i}", 0.84, 0.15, f"FT{i}", f"TF{i}", "S") for i in range(3)]
+    [(f"MNF{i}", 0.84, 0.15, f"FT{i}", f"TF{i}", "S") for i in range(3)] + [
+    # OTA chopper (CH from xch/xchb): input pair gates, mirror diode, 2nd-stage input
+    ("MCHA1", 0.84, 0.15, "S", "CHB", "GP1"),
+    ("MCHB1", 0.84, 0.15, "VCM", "CH", "GP1"),
+    ("MCHA2", 0.84, 0.15, "VCM", "CHB", "GP2"),
+    ("MCHB2", 0.84, 0.15, "S", "CH", "GP2"),
+    ("MCHAM", 0.84, 0.15, "N1", "CHB", "NG"),
+    ("MCHBM", 0.84, 0.15, "N2", "CH", "NG"),
+    ("MCHAO", 0.84, 0.15, "N2", "CHB", "N2X"),
+    ("MCHBO", 0.84, 0.15, "N1", "CH", "N2X"),
+]
 # xhigh_po (W = 0.35 um) chains: name, segment L, nodes (segments + 1).
 # Arrays are generated as parallel segments (snake 0; the snake option trips
 # rpm.1) and chained in series here with met1 straps, alternating bottom/top.
@@ -108,7 +118,7 @@ CAP = {
     "CVB": (20, 25, 1, 1, "VCM", "VGND"),
 }
 # capacitor bank columns, left to right, plates top to bottom
-CAP_COLS = [["CINT", "CM", "CC1"], ["CC4", "CC3", "CC2"], ["CVT", "CVB", "CF2", "CC0", "CF0", "CF1"]]
+CAP_COLS = [["CINT", "CM", "CC1"], ["CC4", "CC3", "CVB"], ["CVT", "CC2", "CF2", "CC0", "CF0", "CF1"]]
 # std cells, left to right in the top row after the PMOS (taps and fills are
 # inserted automatically)
 STD = [
@@ -133,6 +143,8 @@ STD = [
     ("xsl1", "nor2_1", {"A": "R0N", "B": "R1", "Y": "SL1"}),
     ("xsl2", "nor2_1", {"A": "R0", "B": "R1N", "Y": "SL2"}),
     ("xsl3", "and2_1", {"A": "R0", "B": "R1", "X": "SL3"}),
+    ("xch", "dfrtp_1", {"CLK": "P1", "D": "CHB", "RESET_B": "EN", "Q": "CH"}),
+    ("xchb", "inv_1", {"A": "CH", "Y": "CHB"}),
 ]
 # core ports and where they go at the top level
 PIN_OF = {"EN": "ui_in[0]", "C0": "ui_in[1]", "C1": "ui_in[2]", "C2": "ui_in[3]",
@@ -398,6 +410,7 @@ def gen_devices():
 TRACK_PITCH = 0.8
 STUB_W = 0.2
 GAP = 1.0           # between device extents in a row
+GAP_P = 0.5         # between PMOS (one shared n-well; cell extents include the well margin)
 MIN_DX = 0.6        # min x distance between stubs of different devices
 TAP_EVERY = 10.0    # um of std cells between tap cells
 STD_GAP = 2.0       # PMOS row to std cells (separate n-wells)
@@ -544,7 +557,7 @@ def build_core(cells, drops):
         xc, yc = (tm[0] + tm[2]) / 2, (tm[1] + tm[3]) / 2
         t.via1(xc, yc, horiz=True)
         top_stubs.append((xc, yc, g_, name))
-        xcur = ox + c.bbox[2] + GAP
+        xcur = ox + c.bbox[2] + GAP_P
     nw = [shift(cells[i[0]].bbox, i[3], i[4]) for i in inst if i[1] in {p[0] for p in PMOS}]
     t.box("nwell", min(b[0] for b in nw), min(b[1] for b in nw),
           max(b[2] for b in nw), max(b[3] for b in nw))

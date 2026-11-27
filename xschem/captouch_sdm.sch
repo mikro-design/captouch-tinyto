@@ -6,7 +6,7 @@ S {}
 E {}
 T {captouch_sdm: self-capacitance sigma-delta modulator (charge balance, 1st order)} -40 -1260 0 0 0.6 0.6 {}
 T {phi1 (P1): electrode X -> VGND, CC/CF tops -> VDPWR.   phi2 (P2): X -> S, selected CC -> S, CF -> S when BIT = 1.
-The OTA holds S at VCM and integrates the net charge on CINT; the comparator + DFF give BIT.
+The OTA (chopped, see below) holds S at VCM and integrates the net charge on CINT; the comparator + DFF give BIT.
 RANGE[1:0] puts VCM on one divider tap: VDPWR / 6, 12, 24 or 48 (N), i.e. full scale x 1, 2.2, 4.6, 9.4.
 Charge balance: density(BIT) = (Cx * VCM - CC * (VDPWR - VCM)) / (CF * (VDPWR - VCM)) = (Cx/pF * 5/(N-1) - COMP) / (GAIN + 1)
 with CC = COMP * 0.2 pF, CF = (GAIN + 1) * 0.2 pF. Independent of VDPWR, temperature and clock rate.} -40 -1210 0 0 0.35 0.35 {}
@@ -279,8 +279,8 @@ C {devices/lab_pin.sym} 920 -780 0 0 {name=l62 sig_type=std_logic lab=PB}
 N 980 -780 1000 -780 {lab=VDPWR}
 C {devices/lab_pin.sym} 1000 -780 0 1 {name=l63 sig_type=std_logic lab=VDPWR}
 C {sky130_fd_pr/pfet_01v8.sym} 1180 -780 0 0 {name=MP1
-W=4
-L=1
+W=8
+L=2
 nf=1
 mult=1
 ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
@@ -295,13 +295,13 @@ N 1200 -750 1200 -730 {lab=N1}
 C {devices/lab_pin.sym} 1200 -730 0 1 {name=l64 sig_type=std_logic lab=N1}
 N 1200 -810 1200 -830 {lab=TAIL}
 C {devices/lab_pin.sym} 1200 -830 0 1 {name=l65 sig_type=std_logic lab=TAIL}
-N 1160 -780 1140 -780 {lab=S}
-C {devices/lab_pin.sym} 1140 -780 0 0 {name=l66 sig_type=std_logic lab=S}
+N 1160 -780 1140 -780 {lab=GP1}
+C {devices/lab_pin.sym} 1140 -780 0 0 {name=l66 sig_type=std_logic lab=GP1}
 N 1200 -780 1220 -780 {lab=VDPWR}
 C {devices/lab_pin.sym} 1220 -780 0 1 {name=l67 sig_type=std_logic lab=VDPWR}
 C {sky130_fd_pr/pfet_01v8.sym} 1400 -780 0 0 {name=MP2
-W=4
-L=1
+W=8
+L=2
 nf=1
 mult=1
 ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
@@ -316,8 +316,8 @@ N 1420 -750 1420 -730 {lab=N2}
 C {devices/lab_pin.sym} 1420 -730 0 1 {name=l68 sig_type=std_logic lab=N2}
 N 1420 -810 1420 -830 {lab=TAIL}
 C {devices/lab_pin.sym} 1420 -830 0 1 {name=l69 sig_type=std_logic lab=TAIL}
-N 1380 -780 1360 -780 {lab=VCM}
-C {devices/lab_pin.sym} 1360 -780 0 0 {name=l70 sig_type=std_logic lab=VCM}
+N 1380 -780 1360 -780 {lab=GP2}
+C {devices/lab_pin.sym} 1360 -780 0 0 {name=l70 sig_type=std_logic lab=GP2}
 N 1420 -780 1440 -780 {lab=VDPWR}
 C {devices/lab_pin.sym} 1440 -780 0 1 {name=l71 sig_type=std_logic lab=VDPWR}
 C {sky130_fd_pr/nfet_01v8.sym} 1620 -780 0 0 {name=MN3
@@ -337,8 +337,8 @@ N 1640 -810 1640 -830 {lab=N1}
 C {devices/lab_pin.sym} 1640 -830 0 1 {name=l72 sig_type=std_logic lab=N1}
 N 1640 -750 1640 -730 {lab=VGND}
 C {devices/lab_pin.sym} 1640 -730 0 1 {name=l73 sig_type=std_logic lab=VGND}
-N 1600 -780 1580 -780 {lab=N1}
-C {devices/lab_pin.sym} 1580 -780 0 0 {name=l74 sig_type=std_logic lab=N1}
+N 1600 -780 1580 -780 {lab=NG}
+C {devices/lab_pin.sym} 1580 -780 0 0 {name=l74 sig_type=std_logic lab=NG}
 N 1640 -780 1660 -780 {lab=VGND}
 C {devices/lab_pin.sym} 1660 -780 0 1 {name=l75 sig_type=std_logic lab=VGND}
 C {sky130_fd_pr/nfet_01v8.sym} 1840 -780 0 0 {name=MN4
@@ -358,8 +358,8 @@ N 1860 -810 1860 -830 {lab=N2}
 C {devices/lab_pin.sym} 1860 -830 0 1 {name=l76 sig_type=std_logic lab=N2}
 N 1860 -750 1860 -730 {lab=VGND}
 C {devices/lab_pin.sym} 1860 -730 0 1 {name=l77 sig_type=std_logic lab=VGND}
-N 1820 -780 1800 -780 {lab=N1}
-C {devices/lab_pin.sym} 1800 -780 0 0 {name=l78 sig_type=std_logic lab=N1}
+N 1820 -780 1800 -780 {lab=NG}
+C {devices/lab_pin.sym} 1800 -780 0 0 {name=l78 sig_type=std_logic lab=NG}
 N 1860 -780 1880 -780 {lab=VGND}
 C {devices/lab_pin.sym} 1880 -780 0 1 {name=l79 sig_type=std_logic lab=VGND}
 C {sky130_fd_pr/nfet_01v8.sym} 300 -580 0 0 {name=MN6
@@ -379,8 +379,8 @@ N 320 -610 320 -630 {lab=OUT}
 C {devices/lab_pin.sym} 320 -630 0 1 {name=l80 sig_type=std_logic lab=OUT}
 N 320 -550 320 -530 {lab=VGND}
 C {devices/lab_pin.sym} 320 -530 0 1 {name=l81 sig_type=std_logic lab=VGND}
-N 280 -580 260 -580 {lab=N2}
-C {devices/lab_pin.sym} 260 -580 0 0 {name=l82 sig_type=std_logic lab=N2}
+N 280 -580 260 -580 {lab=N2X}
+C {devices/lab_pin.sym} 260 -580 0 0 {name=l82 sig_type=std_logic lab=N2X}
 N 320 -580 340 -580 {lab=VGND}
 C {devices/lab_pin.sym} 340 -580 0 1 {name=l83 sig_type=std_logic lab=VGND}
 C {sky130_fd_pr/pfet_01v8.sym} 520 -580 0 0 {name=MP7
@@ -419,8 +419,8 @@ model=nfet_01v8
 spiceprefix=X}
 N 760 -610 760 -630 {lab=NZ}
 C {devices/lab_pin.sym} 760 -630 0 1 {name=l88 sig_type=std_logic lab=NZ}
-N 760 -550 760 -530 {lab=N2}
-C {devices/lab_pin.sym} 760 -530 0 1 {name=l89 sig_type=std_logic lab=N2}
+N 760 -550 760 -530 {lab=N2X}
+C {devices/lab_pin.sym} 760 -530 0 1 {name=l89 sig_type=std_logic lab=N2X}
 N 720 -580 700 -580 {lab=VDPWR}
 C {devices/lab_pin.sym} 700 -580 0 0 {name=l90 sig_type=std_logic lab=VDPWR}
 N 760 -580 780 -580 {lab=VGND}
@@ -1330,4 +1330,189 @@ N 1380 880 1360 880 {lab=R1}
 C {devices/lab_pin.sym} 1360 880 0 0 {name=l329 sig_type=std_logic lab=R1}
 N 1500 860 1520 860 {lab=SL3}
 C {devices/lab_pin.sym} 1520 860 0 1 {name=l330 sig_type=std_logic lab=SL3}
+T {OTA chopper: CH toggles at every P1 rising edge (phase 1, after the comparator decision).
+CH = 0: S -> MP1, VCM -> MP2 (gates GP1, GP2), diode MN3, output N2.  CH = 1: S -> MP2, VCM -> MP1, diode MN4, output N1.
+The OTA offset and 1/f noise alternate in sign between cycles and cancel in the charge balance.} 260 -460 0 0 0.35 0.35 {}
+C {sky130_fd_pr/nfet_01v8.sym} 300 -340 0 0 {name=MCHA1
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 320 -370 320 -390 {lab=S}
+C {devices/lab_pin.sym} 320 -390 0 1 {name=l331 sig_type=std_logic lab=S}
+N 320 -310 320 -290 {lab=GP1}
+C {devices/lab_pin.sym} 320 -290 0 1 {name=l332 sig_type=std_logic lab=GP1}
+N 280 -340 260 -340 {lab=CHB}
+C {devices/lab_pin.sym} 260 -340 0 0 {name=l333 sig_type=std_logic lab=CHB}
+N 320 -340 340 -340 {lab=VGND}
+C {devices/lab_pin.sym} 340 -340 0 1 {name=l334 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 520 -340 0 0 {name=MCHB1
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 540 -370 540 -390 {lab=VCM}
+C {devices/lab_pin.sym} 540 -390 0 1 {name=l335 sig_type=std_logic lab=VCM}
+N 540 -310 540 -290 {lab=GP1}
+C {devices/lab_pin.sym} 540 -290 0 1 {name=l336 sig_type=std_logic lab=GP1}
+N 500 -340 480 -340 {lab=CH}
+C {devices/lab_pin.sym} 480 -340 0 0 {name=l337 sig_type=std_logic lab=CH}
+N 540 -340 560 -340 {lab=VGND}
+C {devices/lab_pin.sym} 560 -340 0 1 {name=l338 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 740 -340 0 0 {name=MCHA2
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 760 -370 760 -390 {lab=VCM}
+C {devices/lab_pin.sym} 760 -390 0 1 {name=l339 sig_type=std_logic lab=VCM}
+N 760 -310 760 -290 {lab=GP2}
+C {devices/lab_pin.sym} 760 -290 0 1 {name=l340 sig_type=std_logic lab=GP2}
+N 720 -340 700 -340 {lab=CHB}
+C {devices/lab_pin.sym} 700 -340 0 0 {name=l341 sig_type=std_logic lab=CHB}
+N 760 -340 780 -340 {lab=VGND}
+C {devices/lab_pin.sym} 780 -340 0 1 {name=l342 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 960 -340 0 0 {name=MCHB2
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 980 -370 980 -390 {lab=S}
+C {devices/lab_pin.sym} 980 -390 0 1 {name=l343 sig_type=std_logic lab=S}
+N 980 -310 980 -290 {lab=GP2}
+C {devices/lab_pin.sym} 980 -290 0 1 {name=l344 sig_type=std_logic lab=GP2}
+N 940 -340 920 -340 {lab=CH}
+C {devices/lab_pin.sym} 920 -340 0 0 {name=l345 sig_type=std_logic lab=CH}
+N 980 -340 1000 -340 {lab=VGND}
+C {devices/lab_pin.sym} 1000 -340 0 1 {name=l346 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 1180 -340 0 0 {name=MCHAM
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 1200 -370 1200 -390 {lab=N1}
+C {devices/lab_pin.sym} 1200 -390 0 1 {name=l347 sig_type=std_logic lab=N1}
+N 1200 -310 1200 -290 {lab=NG}
+C {devices/lab_pin.sym} 1200 -290 0 1 {name=l348 sig_type=std_logic lab=NG}
+N 1160 -340 1140 -340 {lab=CHB}
+C {devices/lab_pin.sym} 1140 -340 0 0 {name=l349 sig_type=std_logic lab=CHB}
+N 1200 -340 1220 -340 {lab=VGND}
+C {devices/lab_pin.sym} 1220 -340 0 1 {name=l350 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 1400 -340 0 0 {name=MCHBM
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 1420 -370 1420 -390 {lab=N2}
+C {devices/lab_pin.sym} 1420 -390 0 1 {name=l351 sig_type=std_logic lab=N2}
+N 1420 -310 1420 -290 {lab=NG}
+C {devices/lab_pin.sym} 1420 -290 0 1 {name=l352 sig_type=std_logic lab=NG}
+N 1380 -340 1360 -340 {lab=CH}
+C {devices/lab_pin.sym} 1360 -340 0 0 {name=l353 sig_type=std_logic lab=CH}
+N 1420 -340 1440 -340 {lab=VGND}
+C {devices/lab_pin.sym} 1440 -340 0 1 {name=l354 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 1620 -340 0 0 {name=MCHAO
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 1640 -370 1640 -390 {lab=N2}
+C {devices/lab_pin.sym} 1640 -390 0 1 {name=l355 sig_type=std_logic lab=N2}
+N 1640 -310 1640 -290 {lab=N2X}
+C {devices/lab_pin.sym} 1640 -290 0 1 {name=l356 sig_type=std_logic lab=N2X}
+N 1600 -340 1580 -340 {lab=CHB}
+C {devices/lab_pin.sym} 1580 -340 0 0 {name=l357 sig_type=std_logic lab=CHB}
+N 1640 -340 1660 -340 {lab=VGND}
+C {devices/lab_pin.sym} 1660 -340 0 1 {name=l358 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/nfet_01v8.sym} 1840 -340 0 0 {name=MCHBO
+W=0.84
+L=0.15
+nf=1
+mult=1
+ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
+pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
+as="expr('int((@nf + 2)/2) * @W / @nf * 0.29')"
+ps="expr('2*int((@nf + 2)/2) * (@W / @nf + 0.29)')"
+nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
+sa=0 sb=0 sd=0
+model=nfet_01v8
+spiceprefix=X}
+N 1860 -370 1860 -390 {lab=N1}
+C {devices/lab_pin.sym} 1860 -390 0 1 {name=l359 sig_type=std_logic lab=N1}
+N 1860 -310 1860 -290 {lab=N2X}
+C {devices/lab_pin.sym} 1860 -290 0 1 {name=l360 sig_type=std_logic lab=N2X}
+N 1820 -340 1800 -340 {lab=CH}
+C {devices/lab_pin.sym} 1800 -340 0 0 {name=l361 sig_type=std_logic lab=CH}
+N 1860 -340 1880 -340 {lab=VGND}
+C {devices/lab_pin.sym} 1880 -340 0 1 {name=l362 sig_type=std_logic lab=VGND}
+C {sky130_stdcells/dfrtp_1.sym} 1780 860 0 0 {name=xch VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1690 840 1670 840 {lab=P1}
+C {devices/lab_pin.sym} 1670 840 0 0 {name=l363 sig_type=std_logic lab=P1}
+N 1690 860 1670 860 {lab=CHB}
+C {devices/lab_pin.sym} 1670 860 0 0 {name=l364 sig_type=std_logic lab=CHB}
+N 1690 880 1670 880 {lab=EN}
+C {devices/lab_pin.sym} 1670 880 0 0 {name=l365 sig_type=std_logic lab=EN}
+N 1870 840 1890 840 {lab=CH}
+C {devices/lab_pin.sym} 1890 840 0 1 {name=l366 sig_type=std_logic lab=CH}
+C {sky130_stdcells/inv_1.sym} 2120 860 0 0 {name=xchb VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2080 860 2060 860 {lab=CH}
+C {devices/lab_pin.sym} 2060 860 0 0 {name=l367 sig_type=std_logic lab=CH}
+N 2160 860 2180 860 {lab=CHB}
+C {devices/lab_pin.sym} 2180 860 0 1 {name=l368 sig_type=std_logic lab=CHB}
 C {devices/title.sym} 160 1100 0 0 {name=l0 author="Mikro Design"}
