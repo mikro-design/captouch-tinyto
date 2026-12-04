@@ -446,13 +446,13 @@ MACRO tt_um_mikro_design_captouch
   END VGND
   OBS
       LAYER nwell ;
-        RECT 9.000 114.450 149.480 207.910 ;
+        RECT 9.000 68.180 150.400 207.910 ;
       LAYER li1 ;
-        RECT 9.180 114.630 149.290 207.805 ;
+        RECT 9.180 68.360 150.210 207.805 ;
       LAYER met1 ;
-        RECT 1.600 114.555 149.290 207.960 ;
+        RECT 1.600 68.315 150.210 207.960 ;
       LAYER met2 ;
-        RECT 1.700 114.555 148.525 208.020 ;
+        RECT 1.700 68.315 149.695 208.020 ;
       LAYER met3 ;
         RECT 1.700 10.200 157.300 208.520 ;
       LAYER met4 ;

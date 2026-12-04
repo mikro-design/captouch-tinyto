@@ -4,15 +4,19 @@
 #   make netlist   netlist the xschem schematic for simulation (sim/)
 #   make sim       pre-layout sweeps: transfer function, RANGE settings, PVT corners
 #                  (RANGE 0 and 3), clock, enable
-#   make mc        pre-layout Monte Carlo mismatch, 100 samples at RANGE 0 and 3
+#   make mc        pre-layout Monte Carlo mismatch, 30 samples at RANGE 0 and 3,
+#                  gain measured over 1024 cycles
 #   make noise     pre-layout transient noise: resolution of a reading (hours)
+#   make dynamic   pre-layout sine test (SINAD, ENOB, THD, SFDR) at RANGE / GAIN
+#                  0/0, 0/1, 2/3, 3/3, and 0/1 and 3/3 at slow corners, with
+#                  device noise (hours)
 #   make read      readout testbench: counts for 15/16/17 and 35/36/37 pF electrodes,
 #                  pre-layout, and after layout if `make pex` has extracted the tile
 #   make layout    regenerate the layout from mag/gen_layout.py
 #   make drc       magic DRC on the full tile
 #   make lvs       layout vs. xschem schematic (netgen, device sizes checked)
-#   make pex       post-layout sweeps and 30-sample Monte Carlo on the extracted
-#                  tile (wire R and C)
+#   make pex       post-layout sweeps, 15-sample Monte Carlo (1024 cycles) and
+#                  sine tests on the extracted tile (wire R and C; a day or more)
 #   make gds       export gds/ and lef/ (commit these)
 #   make all       layout drc lvs gds
 #   make magic / make xschem   open the tools
@@ -37,7 +41,7 @@ MAGIC_BATCH = $(MAGIC) -dnull -noconsole -rcfile $(CURDIR)/mag/.magicrc
 XSCHEM_NET  = cd xschem && $(XSCHEM) -n -s -q -x
 SWEEP       = cd sim && $(PYTHON) sweep.py
 
-.PHONY: all pdk netlist sim mc noise read layout drc lvs pex gds magic xschem clean
+.PHONY: all pdk netlist sim mc noise dynamic read layout drc lvs pex gds magic xschem clean
 
 all: layout drc lvs gds
 
@@ -56,11 +60,19 @@ sim: netlist
 	$(SWEEP) captouch_sdm.spice enable
 
 mc: netlist
-	$(SWEEP) captouch_sdm.spice mc 0 100
-	$(SWEEP) captouch_sdm.spice mc 3 100
+	$(SWEEP) captouch_sdm.spice mc 0 30 1 1024
+	$(SWEEP) captouch_sdm.spice mc 3 30 1 1024
 
 noise: netlist
 	cd sim && $(PYTHON) noise.py captouch_sdm.spice
+
+dynamic: netlist
+	cd sim && $(PYTHON) dynamic.py captouch_sdm.spice 0 0
+	cd sim && $(PYTHON) dynamic.py captouch_sdm.spice 0 1
+	cd sim && $(PYTHON) dynamic.py captouch_sdm.spice 0 1 64 4 noise hh,85,1.62
+	cd sim && $(PYTHON) dynamic.py captouch_sdm.spice 2 3
+	cd sim && $(PYTHON) dynamic.py captouch_sdm.spice 3 3
+	cd sim && $(PYTHON) dynamic.py captouch_sdm.spice 3 3 64 4 noise ss_hh,85,1.62
 
 read: netlist
 	$(SWEEP) captouch_sdm.spice read
@@ -96,8 +108,12 @@ pex:
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice corners 3
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice clock
 	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice enable
-	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice mc 0 30
-	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice mc 3 30
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice read
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice mc 0 15 1 1024
+	$(SWEEP) ../$(BUILD)/pex/$(TOP).pex.spice mc 3 15 1 1024
+	cd sim && $(PYTHON) dynamic.py ../$(BUILD)/pex/$(TOP).pex.spice 0 1
+	cd sim && $(PYTHON) dynamic.py ../$(BUILD)/pex/$(TOP).pex.spice 3 3
+	cd sim && $(PYTHON) dynamic.py ../$(BUILD)/pex/$(TOP).pex.spice 3 3 64 4 noise ss_hh,85,1.62
 
 gds:
 	mkdir -p gds lef

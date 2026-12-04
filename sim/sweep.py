@@ -8,9 +8,11 @@
                                       process x temperature x supply: density and gain
   python3 sweep.py NETLIST clock      clock rate x electrode size
   python3 sweep.py NETLIST enable     EN low: electrode grounded, BIT low, supply off
-  python3 sweep.py NETLIST mc RANGE [N] [SEED0]
+  python3 sweep.py NETLIST mc RANGE [N] [SEED0] [NCYC]
                                       Monte Carlo mismatch (tt_mm, 27 C, 1.8 V): N samples,
-                                      COMP calibrated per sample, then the gain
+                                      COMP calibrated per sample, then the gain measured
+                                      over NCYC cycles (default 160; one count is then
+                                      ~2.8 % of the gain, 1024 resolves ~0.4 %)
   python3 sweep.py NETLIST read [N]   readout: ones counted in N cycles (default 1024)
                                       for 15/16/17 pF and 35/36/37 pF electrodes
 
@@ -71,22 +73,25 @@ def dut(netlist):
 
 MULT = [1.0, 2.2, 4.6, 9.4]          # full scale relative to RANGE = 0 (ideal)
 # Supply draw of a valid run (VDPWR drives the circuit; healthy runs draw
-# 27..62 uA). The stock xhigh_po model's body resistance,
+# several uA to a few tens of uA). The stock xhigh_po model's body resistance,
 #   rbody * (1.1228 - 0.1228 * sqrt(1 + (1.304 * |V| * Efac)^2)),
 # reaches zero at 43 V for a 0.35 x 2.42 um segment (131 V at L = 10) and is
 # negative above. The circuit equations therefore have a second, unphysical
 # solution with the divider at hundreds of volts; on it the negative segment
 # is a power source and the supply current reverses (mA into VDPWR). A Newton
 # iteration can land there at a clock edge (seen once at reltol 1e-4: hh,
-# -40 C, 1.62 V, RANGE 3: V48 from 0.03 V to 44 V in one 31 ps step). Such a
-# run is not a solution of the physical circuit: it is redone at reltol 1e-5
-# under its own tag and listed at the end of the output.
-IDRAW_OK = (5e-6, 300e-6)
+# -40 C, 1.62 V, RANGE 3: V48 from 0.03 V to 44 V in one 31 ps step), or in
+# the very first step from the all-zero `uic` start (ff, 27 C, 1.8 V, 125 kHz:
+# the disabled divider at -1.9 kV and +61 V before EN rises, 2.3 mA drawn,
+# the same at reltol 1e-5). Such a run is not a solution of the physical
+# circuit: it is redone at reltol 1e-5, starting from a computed operating
+# point instead of `uic`, under its own tag, and listed at the end of the output.
+IDRAW_OK = (1e-6, 300e-6)
 RETRIED = []
 
 
-def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=0, fclk=1e6,
-        ncyc=200, skip=40, mode="osc", seed=None, extra="", xgnd="0", reltol="1e-4"):
+def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=0, fclk=250e3,
+        ncyc=200, skip=40, mode="osc", seed=None, extra="", xgnd="0", reltol="1e-4", uic=True):
     include, ports = dutinfo
     # separate files per netlist
     which = "pex" if os.path.basename(include.split()[-1]).startswith("pex") else "sch"
@@ -95,6 +100,8 @@ def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=
         tag += f"_s{seed}"
     if reltol != "1e-4":            # rerun of a run that left the physical solution
         tag += f"_rt{reltol}".replace("-", "m")
+    if not uic:                     # ... and started from an operating point
+        tag += "_op"
     deck = os.path.join(RUNS, tag + ".spice")
     T = 1 / fclk
     tr = min(T / 200, 2e-9)
@@ -116,9 +123,9 @@ def run(dutinfo, corner="tt", temp=27, vdd=1.8, cx=11e-12, comp=10, gain=1, rng=
     out = f"wrdata {deck}.dat v(clk) v(bit)\n{meas}"
     if ncyc > 1000:         # long (noise) runs: measure first, then write a 10 ns grid only
         out = f"{meas}linearize v(clk) v(bit)\nwrdata {deck}.dat v(clk) v(bit)\n"
-    # noise runs (8000+ cycles) keep only what they read: with every node vector
-    # in memory one run grew past 6 GB and eight of them filled RAM and swap
-    keep = "save v(clk) v(bit) i(VDD)\n" if mode in ("noise", "quiet") else ""
+    # keep only what is read: with every node vector in memory an 8000-cycle
+    # noise run grew past 6 GB, and a 1000-cycle post-layout run to about 4 GB
+    keep = "save v(clk) v(bit) v(x) i(VDD)\n"
     text = (f"""* captouch sigma-delta {tag}
 {f".option seed={seed}" + chr(10) if seed is not None else ""}* dut {src} {os.path.getmtime(src):.0f} {os.path.getsize(src)}
 .lib {LIB} {corner}
@@ -142,7 +149,7 @@ X1 {' '.join(PORTMAP[p] for p in ports)} captouch_sdm
 * klu: sparse solver for the R+C extraction (same results, about 2x faster)
 .option method=gear reltol={reltol} klu
 .control
-{keep}tran {T / 100} {tstop} uic
+{keep}tran {T / 100} {tstop}{' uic' if uic else ''}
 {out}.endc
 .end
 """)
@@ -193,7 +200,7 @@ X1 {' '.join(PORTMAP[p] for p in ports)} captouch_sdm
         if reltol == "1e-4":
             RETRIED.append(f"{tag}: {r['iavg'] * 1e6:.1f} uA")
             return run(dutinfo, corner, temp, vdd, cx, comp, gain, rng, fclk, ncyc, skip, mode,
-                       seed, extra, xgnd, reltol="1e-5")
+                       seed, extra, xgnd, reltol="1e-5", uic=False)
         r["d"] = None                               # still invalid: report as missing data
     return r
 
@@ -354,7 +361,8 @@ def main():
                   f"{err:8.3f}{'' if ok else '  FAIL'}")
         print(f"{len(cal) - bad}/{len(cal)} settings passed")
     elif mode == "clock":
-        # small and large electrode; COMP calibrated once at 250 kHz, as in use
+        # small and large electrode; COMP calibrated once at 250 kHz, as in use;
+        # 62.5 to 250 kHz must pass, 500 kHz is shown for information only
         comps = {}
         for c in (4.0, 30.0):
             cc = int(c) - 1
@@ -364,7 +372,7 @@ def main():
                     break
                 cc += 1 if d0 > 0.65 else -1
             comps[c] = cc
-        jobs = [dict(cx=(c + dc) * 1e-12, comp=comps[c], fclk=f) for f in (250e3, 500e3, 1e6)
+        jobs = [dict(cx=(c + dc) * 1e-12, comp=comps[c], fclk=f) for f in (62.5e3, 125e3, 250e3, 500e3)
                 for c in (4.0, 30.0) for dc in (0.0, 0.5)]
         res = runall(dutinfo, jobs)
         print(f"{'f [kHz]':>8}{'Cx [pF]':>9}{'COMP':>6}{'density':>9}{'gain/pF':>9}")
@@ -373,10 +381,12 @@ def main():
             ok = a["d"] is not None and b["d"] is not None
             k = (b["d"] - a["d"]) / 0.5 if ok else 0
             ok = ok and 0.38 < k < 0.58
-            bad += not ok
+            info = a["fclk"] > 250e3
+            bad += not ok and not info
             print(f"{a['fclk'] / 1e3:8g}{a['cx'] * 1e12:9.1f}{a['comp']:6}{a['d'] or 0:9.3f}{k:9.3f}"
-                  f"{'' if ok else '  FAIL'}")
-        print(f"{len(res) // 2 - bad}/{len(res) // 2} passed")
+                  f"{'' if ok else ' (outside 0.38..0.58)' if info else '  FAIL'}")
+        n = sum(1 for r in res[::2] if r["fclk"] <= 250e3)
+        print(f"{n - bad}/{n} passed (62.5 .. 250 kHz)")
     elif mode == "mc":
         # Random mismatch of every device (MOS Vth, MIM capacitance, xhigh_po
         # resistance; the PDK's tt_mm section), one ngspice seed per sample. As
@@ -385,6 +395,7 @@ def main():
         rng = int(sys.argv[3]) if len(sys.argv) > 3 else 0
         n = int(sys.argv[4]) if len(sys.argv) > 4 else 100
         seed0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+        ncount = int(sys.argv[6]) if len(sys.argv) > 6 else 160
         m = MULT[rng]
         base, step = (10.4, 0.5) if rng < 2 else (26.0, round(0.5 * m, 1))
         comp0 = max(0, round((base + 1) / (1.05 * m)) - 1)
@@ -403,10 +414,15 @@ def main():
                     final[sd] = r
                 else:
                     comp[sd] += 1 if r["d"] >= 0.6 else -1
-        hi = runall(dutinfo, [dict(corner="tt_mm", cx=(base + step) * 1e-12, comp=comp[sd], rng=rng, seed=sd)
-                              for sd in seeds])
+        long = dict(ncyc=ncount + 40) if ncount != 160 else {}
+        if long:            # COMP found at 160 cycles; measure base and step over ncount
+            got = runall(dutinfo, [dict(corner="tt_mm", cx=base * 1e-12, comp=comp[sd], rng=rng, seed=sd,
+                                        **long) for sd in seeds if sd in final])
+            final = dict(zip([sd for sd in seeds if sd in final], got))
+        hi = runall(dutinfo, [dict(corner="tt_mm", cx=(base + step) * 1e-12, comp=comp[sd], rng=rng, seed=sd,
+                                   **long) for sd in seeds])
         print(f"RANGE = {rng}, GAIN = 1, tt_mm 27 C 1.8 V, baseline {base} pF, step {step} pF, "
-              f"seeds {seeds[0]}..{seeds[-1]}")
+              f"seeds {seeds[0]}..{seeds[-1]}, {ncount} cycles")
         print(f"{'seed':>5}{'COMP':>6}{'D(base)':>9}{'D(+step)':>10}{'FS [pF]':>9}{'x0 [pF]':>9}")
         fss, x0s, ks = [], [], []
         for sd, b in zip(seeds, hi):
@@ -448,7 +464,7 @@ def main():
         jobs = [dict(cx=c * 1e-12, rng=rg, gain=gn, comp=cp, ncyc=skip + n, skip=skip)
                 for cs, rg, gn, cp in groups for c in cs]
         res = iter(runall(dutinfo, jobs, mode="read"))
-        print(f"count = ones in {n} cycles (after {skip} to settle), 1 MHz, tt 27 C 1.8 V")
+        print(f"count = ones in {n} cycles (after {skip} to settle), 250 kHz, tt 27 C 1.8 V")
         print(f"{'RANGE':>5}{'GAIN':>5}{'COMP':>5}{'Cx [pF]':>9}{'count':>7}{'density':>9}"
               f"{'counts/pF':>11}{'pF read':>9}")
         for cs, rg, gn, cp in groups:
@@ -478,7 +494,7 @@ def main():
     else:
         sys.exit(__doc__)
     for t in dict.fromkeys(RETRIED):              # once per deck
-        print(f"rerun at reltol 1e-5 (supply draw at 1e-4 outside {IDRAW_OK[0] * 1e6:g}.."
+        print(f"rerun at reltol 1e-5 from an operating point (supply draw at 1e-4 outside {IDRAW_OK[0] * 1e6:g}.."
               f"{IDRAW_OK[1] * 1e6:g} uA, divider off the physical solution): {t}")
     sys.exit(1 if bad else 0)
 

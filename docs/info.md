@@ -64,25 +64,27 @@ on-chip capacitors move almost the same charge, so the full scale and the
 switched nodes makes one `COMP` step about M x 1.2 pF and the full scale
 about (GAIN + 1) x M x 1.2 pF:
 
-| Full scale (pF, after layout) | RANGE 0 | RANGE 1 | RANGE 2 | RANGE 3 |
-|-------------------------------|---------|---------|---------|---------|
-| `GAIN = 0`                    | 1.3     | 2.8     | 6       | 12      |
-| `GAIN = 1`                    | **2.5** | **5.7** | **12**  | **25**  |
-| `GAIN = 2`                    | 3.8     | 8.5     | 18      | 37      |
-| `GAIN = 3`                    | 5       | 11      | 24      | **48**  |
+| Full scale (pF, after layout) | RANGE 0  | RANGE 1  | RANGE 2  | RANGE 3  |
+|-------------------------------|----------|----------|----------|----------|
+| `GAIN = 0`                    | **1.26** | 2.7      | 5.5      | 11.4     |
+| `GAIN = 1`                    | **2.46** | **5.34** | **11.0** | **22.8** |
+| `GAIN = 2`                    | 3.7      | 8.0      | 16.5     | 34       |
+| `GAIN = 3`                    | **4.83** | 10.7     | 22       | **44.6** |
 
 Bold values are simulated on the extracted layout; the others follow from
-them with the (GAIN + 1) scaling, which the GAIN = 0 / 3 measurements at
-RANGE 0 confirm.
+the `GAIN = 1` values with the (GAIN + 1) scaling.
+
+A reading is the count of ones over a number of cycles; over 1024 cycles
+one count is 1/1024 of full scale, from 1.2 fF (`RANGE = 0`, `GAIN = 0`)
+to 44 fF (`RANGE = 3`, `GAIN = 3`).
 
 Why it is sensitive: `COMP` cancels the untouched electrode's charge, so
 only the difference shows up in the output, and `GAIN` and `RANGE` set how
-many pF span the whole output range, from 1.3 pF to 48 pF. A touch of
-0.5 pF moves the density by about 40 % of full scale at `GAIN = 0`,
-`RANGE = 0`. The wide settings take large touches, large electrodes and
-long wiring without clipping: at `RANGE = 3` the `COMP` step is about
-11 pF. Electrodes up to 54 pF were simulated; larger ones slow the OTA's
-settling and were not checked.
+many pF span the whole output range, from 1.3 pF to 45 pF. At `RANGE = 0`,
+`GAIN = 0` a 0.5 pF touch moves a 1024-cycle count by about 400. The wide
+settings take large touches, large electrodes and long wiring without
+clipping: at `RANGE = 3` the `COMP` step is about 11 pF. Electrodes up to
+71 pF were simulated.
 
 Why it is stable: `VCM` comes from a resistor divider of `VDPWR`
 (filtered by on-chip capacitors), so the density depends only on capacitor
@@ -91,12 +93,78 @@ price of the wide settings is that any error in the voltage at `S` is a
 larger share of the smaller `VCM` (300 mV at `RANGE = 0`, 37 mV at
 `RANGE = 3`): 1 mV changes the gain by 0.3 % at `RANGE = 0` and 2.7 % at
 `RANGE = 3`. The OTA's own offset (σ 4.5 mV from mismatch, 12 % of `VCM`
-at `RANGE = 3`) spread the full scale by σ 15.7 % at `RANGE = 3` before
-the chopper; the chopper cancels it. What remains is the mismatch of the
-divider tap itself (σ 1.9 mV at `RANGE = 3`), which sets the chip-to-chip
-spread of the gain: σ 5 % at `RANGE = 3`, 2.5 % at `RANGE = 0` (Monte
-Carlo, below). That is fixed per chip, and calibrating against a known
-touch removes it if absolute pF matter.
+at `RANGE = 3`) would spread the full scale by σ 16 % at `RANGE = 3`; the
+chopper cancels it. The two halves of the divider (above and below the
+`RANGE = 0` tap) use resistors of different widths, sized so that the tap
+ratios are exact (VDPWR / 6, 12, 24, 48). What remains is the mismatch of
+the divider itself, which sets the chip-to-chip spread of the gain:
+σ 0.8 % at `RANGE = 3` and 0.6 % at `RANGE = 0` after layout (0.7 % and 0.5 %
+before; Monte Carlo, below). That is
+fixed per chip, and calibrating against a known touch removes it if
+absolute pF matter.
+
+OTA speed and `RANGE`: the OTA is a two-stage Miller amplifier. The
+electrode loads the summing node, so the larger it is, the slower the OTA
+settles: with the full compensation capacitor the loop bandwidth falls from
+520 kHz with an 11 pF electrode to 155 kHz with 56 pF. At 250 kHz the
+electrode is connected for 2 µs, and an incompletely settled `S` bends the
+transfer curve (2nd harmonic at -50 dBc at `RANGE = 3`, `GAIN = 3`). The
+Miller capacitor is therefore split: about 0.35 pF (20 x 8 µm) is always
+in, and 0.6 pF (`CMB`, 20 x 15 µm) is switched in only at `RANGE` 0 and 1
+(`RANGE[1] = 0`), where electrodes are small. At `RANGE` 2 and 3 its
+switch opens and `CMB` floats on `OUT`, so it no longer loads the output.
+
+The output stage is class A: a 2.6 µA PMOS current source pulls `OUT` up
+against the NMOS. With the largest electrodes `OUT` has to rise by several
+hundred mV in phi2. With 2.6 µA it slewed for most of the 2 µs and then did
+not finish settling. After layout the routing capacitance raises the full
+scale at `RANGE = 3`, `GAIN = 3` to 45 pF, so the sine test reaches 64 pF,
+and the bent transfer curve gave a 2nd harmonic of -65 dBc. At `RANGE` 2
+and 3 two switched PMOS mirrors (`MP5B`, `MP7B`, enabled by `MS5`, `MS7`
+on `RANGE[1]`) therefore add 1.4 µA to the first stage's tail and 1.4 µA
+to the output pull-up. In the sine test on the extracted layout the 2nd
+harmonic is then -74 dBc (sinc², typical corner; -64 dBc without the
+boost) and ENOB goes from 9.8 to 11.2 bits. At ss_hh, 85 °C, 1.62 V the full scale grows to 50 pF and the
+electrode swings up to 71 pF; there the 2nd and 3rd harmonics are -68 dBc
+and ENOB is 10.1 bits. The mirrors are off at `RANGE` 0 and 1, where the
+supply current is unchanged.
+
+At `RANGE` 2 and 3 the loop bandwidth with a 56 pF electrode is 640 kHz
+(phase margin 84°), and at least 450 kHz over the process corners,
+temperatures and supplies. The phase margin stays at 56° or more over the
+same (lowest at `RANGE = 2` with an 11 pF electrode, 58° typical) and at
+70° or more at `RANGE` 0 and 1. This comes from an AC analysis of the loop in
+phi2 over all 315 combinations of corner and electrode.
+
+Leakage: the switches that precharge the `COMP` and `GAIN` capacitors to
+`VDPWR` are off in phi2 with about 1.7 V across them, and whatever they
+leak lands on `S` like charge from the capacitors. At minimum length they
+leaked about 20 nA at the fast corner and 85 °C, which moved the
+untouched baseline by -0.15 of full scale at 250 kHz and by -0.5 at
+62.5 kHz (leakage charge grows with the clock period). They are 0.5 µm
+long, and the shift is gone at every clock rate.
+
+Power: the modulator draws about 10 µA from `VDPWR` at 250 kHz at `RANGE`
+0 and 1, and about 12.3 µA at `RANGE` 2 and 3 (typical process, 27 °C,
+1.8 V):
+
+| Block                                                      | Current     |
+|------------------------------------------------------------|-------------|
+| Bias reference (1.77 MΩ xhigh_po resistor) and PMOS mirror | 0.67 + 1.01 µA |
+| OTA first stage (tail current)                             | 2.48 µA     |
+| OTA second stage                                           | 2.56 µA     |
+| `VCM` divider                                              | 1.74 µA     |
+| Comparator inverter                                        | 0.24 µA     |
+| Switching (electrode, `COMP` and `GAIN` capacitors) and logic | about 1.4 µA |
+| **Total**                                                  | **10.1 µA** |
+| `RANGE` 2 and 3 only: OTA boost (`MP5B` + `MP7B`)          | + 1.39 + 1.43 µA |
+| **Total at `RANGE` 2 and 3**                               | **12.3 µA** |
+
+The bias current is set by a resistor and follows the supply: over the
+process corners, -40 to 85 °C and 1.62 to 1.98 V the total stays within
+6.8 to 15.1 µA at `RANGE` 0 and 1 and 7.9 to 18.5 µA at `RANGE` 2 and 3,
+mostly from the supply: at the typical corner and -40 °C it is 7.7 µA at
+1.62 V and 11.2 µA at 1.98 V (`RANGE = 0`), 9.2 and 13.5 µA (`RANGE = 3`).
 
 `EN = 0` stops the clock, grounds the electrode, powers down the OTA, bias
 and divider, and holds `BIT` low.
@@ -107,128 +175,172 @@ All unused digital outputs are tied low with `conb_1` cells.
 
 The electrode is modelled as `Cx` behind the 500 Ω pin path, with 1 pF of
 pin capacitance on the chip side. That 1 pF counts towards the baseline
-that `COMP` cancels. `clk` = 1 MHz, typical process, 27 °C, 1.8 V,
-200 cycles per point.
+that `COMP` cancels. `clk` = 250 kHz, typical process, 27 °C, 1.8 V,
+200 cycles per point unless noted.
 
 Transfer after layout (extracted wire resistance and capacitance),
-`GAIN = 1`, `RANGE = 0`, `COMP = 9`:
+`GAIN = 1`, `RANGE = 0`, `COMP = 10`:
 
 | Electrode `Cx` | Density |
 |----------------|---------|
-| 9.77 pF        | 0.16    |
-| 10.15 pF       | 0.31    |
-| 10.65 pF       | 0.50    |
-| 11.16 pF       | 0.70    |
-| 11.54 pF       | 0.85    |
+| 10.45 pF       | 0.150   |
+| 10.81 pF       | 0.300   |
+| 11.31 pF       | 0.500   |
+| 11.80 pF       | 0.700   |
+| 12.17 pF       | 0.850   |
 
-Readout of six electrodes (`sim/sweep.py NETLIST read`): the count of ones
-in 1024 cycles, as a counter on `uo_out[0]` reads it. "pF read" converts
-each count back with a straight line through the smallest and largest
-electrode of the group, as a two-capacitor calibration would. Device noise
-is off here, so the counts are exact to about one count; see the noise
-results below for the spread from reading to reading.
+Readout after layout (`sweep.py read`): what a counter on `uo_out[0]`
+reads in 1024 cycles, converted back to pF with a two-point calibration
+on the smallest and largest electrode of each group, as a user would with
+two known capacitors:
 
-| Setting (`RANGE`, `GAIN`, `COMP`) | `Cx` | Count, after layout | pF read | Count, schematic | pF read |
-|-----------------------------------|------|------|-------|------|-------|
-| 3, 3, 1: one setting for all six  | 15 pF | 86  | 15.00 | 144 | 15.00 |
-|                                   | 16 pF | 108 | 16.00 | 169 | 16.01 |
-|                                   | 17 pF | 131 | 17.04 | 195 | 17.06 |
-|                                   | 35 pF | 528 | 35.01 | 641 | 35.06 |
-|                                   | 36 pF | 551 | 36.05 | 665 | 36.03 |
-|                                   | 37 pF | 572 | 37.00 | 689 | 37.00 |
-| 2, 1, 2                           | 15 pF | 410 | 15.00 | 622 | 15.00 |
-|                                   | 16 pF | 497 | 16.01 | 724 | 16.00 |
-|                                   | 17 pF | 583 | 17.00 | 826 | 17.00 |
-| 3, 1, 2                           | 35 pF | 537 | 35.00 | 767 | 35.00 |
-|                                   | 36 pF | 577 | 35.99 | 815 | 36.00 |
-|                                   | 37 pF | 618 | 37.00 | 863 | 37.00 |
+| `RANGE` | `GAIN` | `COMP` | Electrodes        | Counts per pF | One count | Read back, error |
+|---------|--------|--------|-------------------|---------------|-----------|------------------|
+| 3       | 3      | 1      | 15–17, 35–37 pF   | 23.0–24.0     | 42.9 fF   | ≤ 0.02 pF        |
+| 2       | 1      | 2      | 15, 16, 17 pF     | 90–91         | 11.0 fF   | ≤ 0.01 pF        |
+| 3       | 1      | 2      | 35, 36, 37 pF     | 44            | 22.7 fF   | < 0.005 pF       |
 
-After layout, 1 pF moves the count by 22, 86 and 41 counts in the three
-settings (24, 102 and 48 in the schematic). Layout capacitance on the
-switched nodes makes the full scale about 15 % wider, so the same
-electrode reads lower.
+Before layout the same test gives 26.0, 106 and 52 counts per pF (38.5,
+9.4 and 19.2 fF per count), and every electrode reads back within 0.01 pF.
+Routing capacitance makes the extracted layout 10 to 15 % less sensitive.
+
+One setting (`RANGE = 3`, `GAIN = 3`) covers 15 to 37 pF without
+recalibrating `COMP`; a finer setting per group gives 2 to 4 times the
+counts per pF.
 
 |                                                          | Schematic          | After layout          |
 |----------------------------------------------------------|--------------------|-----------------------|
-| Full scale, `GAIN = 1`, `RANGE` = 0 / 1 / 2 / 3          | 2.2 / 4.8 / 10.3 / 21 pF | 2.5 / 5.7 / 12.0 / 25 pF |
-| Full scale, `GAIN = 3`, `RANGE = 3` (widest)             | 43 pF              | 48 pF                 |
-| Sensitivity at `RANGE = 0`, `GAIN` = 0 / 1 / 3 (FS per pF) | 0.90 / 0.45 / 0.23 | 0.78 / 0.39 / 0.20  |
-| Deviation from a straight line, 15–85 % of full scale, every `RANGE` | ≤ 0.2 % | ≤ 0.3 %            |
-| One `COMP` step at `RANGE = 0` (x M at other settings)   | 1.1 pF             | 1.16 pF               |
-| Full scale over MOS corners, -40 to 85 °C, 1.62 to 1.98 V, `RANGE` 0 / 3 | 2.1–2.3 / 20.3–22.1 pF | 2.5–2.7 / 23.5–25.9 pF |
-| Baseline shift over the same, `COMP` fixed, `RANGE` 0 / 3 | ±0.022 / ±0.019 FS (±0.05 / ±0.40 pF) | ±0.018 / ±0.010 FS (±0.05 / ±0.23 pF) |
-| Full scale over MIM capacitor corners (±11 %), `RANGE` 0 / 3 | 1.9–2.6 / 17.9–24.3 pF | 2.2–3.0 / 21.5–27.9 pF |
-| `COMP` needed, all corners: 10.4 pF at `RANGE = 0` / 26 pF at `RANGE = 3` | 9–11 / 2 | 8–10 / 1–2 |
-| Full scale, random mismatch (Monte Carlo σ), `RANGE` 0 / 3 | 2.5 / 5.1 %      | 3.5 / 5.0 %           |
-| Baseline, random mismatch (σ), `RANGE` 0 / 3             | 0.20 / 1.03 pF     | 0.19 / 0.93 pF        |
-| `COMP` needed, random mismatch: 10.4 pF / 26 pF          | 9–10 / 2           | 9–10 / 1–2            |
-| Noise of one reading (1σ), 1024 cycles, `GAIN = 1`, `RANGE` 0 / 3 | 1.1 / 9.7 fF | not simulated     |
-| Supply current, 1 MHz clock (all corners)                | 42.5 µA (27–61)    | 43.6 µA (28–62)       |
-| Supply current, `EN = 0`                                 | 0.2 nA             | 2.0 nA                |
+| Full scale, `GAIN = 1`, `RANGE` = 0 / 1 / 2 / 3          | 2.12 / 4.57 / 9.66 / 20.0 pF | 2.46 / 5.34 / 11.0 / 22.8 pF |
+| Full scale, `GAIN = 3`, `RANGE = 3` (widest)             | 39.1 pF            | 44.6 pF               |
+| One count of a 1024-cycle reading, `RANGE = 0`, `GAIN` = 0 / 1 / 3 | 1.0 / 2.1 / 4.1 fF | 1.2 / 2.4 / 4.7 fF |
+| Deviation from a straight line, 15–85 % of full scale, every `RANGE` (static) | ≤ 0.4 % | ≤ 0.4 % |
+| One `COMP` step at `RANGE = 0` (x M at other settings)   | 1.05 pF            | 1.23 pF               |
+| Full scale over MOS corners, -40 to 85 °C, 1.62 to 1.98 V, `RANGE` 0 / 3 | 2.05–2.11 / 19.3–19.8 pF | 2.35–2.50 / 22.1–23.5 pF |
+| Baseline shift over the same, `COMP` fixed, `RANGE` 0 / 3 | 0.02 / 0.006 of full scale (40 fF / 0.12 pF) | 0.02 / 0.006 of full scale (47 fF / 0.14 pF) |
+| Full scale over MIM capacitor corners (±11 %), `RANGE` 0 / 3 | 1.82–2.42 / 17.1–22.8 pF | 2.11–2.76 / 20.3–25.9 pF |
+| `COMP` needed, all corners: 10.4 pF at `RANGE = 0` / 26 pF at `RANGE = 3` | 9–12 / 2 | 9–11 / 2 |
+| Full scale, random mismatch (Monte Carlo σ), `RANGE` 0 / 3 | 0.5 / 0.7 % (30 samples) | 0.6 / 0.8 % (15 samples) |
+| Baseline, random mismatch (σ), `RANGE` 0 / 3             | 52 fF / 0.15 pF | 52 fF / 0.17 pF |
+| Supply current, 250 kHz, `RANGE` 0–1 / 2–3               | 10.2 / 12.3 µA (6.8–18.5 µA over corners) | 10.0–10.4 / 12.3 µA (6.6–18.9 µA over corners) |
+| Supply current, `EN = 0`                                 | 0.2 nA | 2.3 nA |
 
-All 45 process/temperature/supply conditions pass at `RANGE = 0` and at
-`RANGE = 3`, before and after layout: after calibrating `COMP` the baseline
-reads inside the window, and the gain stays within 0.30–0.60 of full scale
-per pF x M. The capacitor corners move the on-chip capacitors against the
-fixed electrode: they shift the baseline by up to two `COMP` codes, which
-calibration takes care of, and the full scale by about ±11 %.
+Corners: 9 process corners (tt, ss, ff, sf, fs and the MIM / resistor
+corners ll, hh, ss_hh, ff_ll), each at -40 °C / 1.98 V, 27 °C / 1.8 V,
+85 °C / 1.62 V, -40 °C / 1.62 V and 85 °C / 1.98 V, with `COMP`
+recalibrated per condition as in use; 45 of 45 pass at `RANGE = 0` and at
+`RANGE = 3` (`GAIN = 1`). The MOS corners leave the full scale within one
+count (3 %) of these 200-cycle points. The MIM capacitor corner moves
+every on-chip capacitor against the fixed electrode: the full scale by
+-14 / +15 % and the baseline by about one `COMP` code, which the
+calibration absorbs. At `RANGE = 2`, `GAIN = 3` with a 10–12 pF electrode
+(lowest phase margin), all 45 conditions read normally, full scale 16 to
+23 pF (18.8 pF typical). After layout the same 45 conditions also all pass at
+`RANGE = 0` and at `RANGE = 3`, with `COMP` at 9–11 and 2, a supply current of
+6.6–14.9 µA at `RANGE = 0` and 8.0–18.9 µA at `RANGE = 3`, and the full scale
+in the table above.
 
-The low `VCM` of the wide settings does not hurt the loop: at `RANGE = 3`
-(37 mV) the full scale varies by about ±5 % over the MOS corners,
-temperature and supply.
+#### Resolution, ENOB, SFDR and THD (sine test)
 
-Random mismatch (Monte Carlo, typical process, 27 °C, 1.8 V; 100 samples
-before layout, 30 after): every sample passes at `RANGE = 0` and
-`RANGE = 3`, each with its own `COMP`. Before the chopper, the same
-schematic run gave σ 15.7 % at `RANGE = 3`, a baseline σ of 3.1 pF and
-`COMP` codes from 1 to 3. A DC Monte Carlo of the divider puts the tap's
-σ at 5.2 % of `VCM` at `RANGE = 3`, which accounts for the remaining 5 %.
-At `RANGE = 0` the tap's σ is 1.5 %, and other mismatch makes up the rest
-of the 2.5 %.
+`sim/dynamic.py` swings the electrode capacitance as a sine, ±0.45 of full
+scale around the middle of the range (-0.9 dBFS), at 11.4 Hz. The record is
+64 readings of 1024 cycles (16 independent runs of 4 readings each, every
+one from power-up), with device noise on (injected as described under
+"Noise" below). A least-squares fit at the known frequency gives the
+fundamental and harmonics 2 to 10:
 
-Noise (`sim/noise.py`, schematic). ngspice's transient analysis has no
-device noise, so it is injected. The OTA's input-referred noise comes
-from a `.noise` analysis of the circuit itself: the thermal and flicker
-noise of every device, including the bias and the `VCM` divider. It is
-fitted to white + 1/f noise and applied behind the chopper. kT/C noise is
-added on the electrode and on the `COMP` / `GAIN` capacitors every half
-period. Comparator, supply and clock noise are not included. Each setting
-runs 8192 cycles at 1 MHz, once with noise and once without. A reading is
-the count of ones over L cycles. Its spread (1σ), in fF:
+- SINAD: the sine against all errors (noise and distortion);
+  ENOB = (SINAD - 1.76 dB) / 6.02 dB.
+- SNR: the sine against what is left after removing the harmonics.
+- THD: harmonics 2 to 10 against the sine.
+- SFDR: the sine against the largest other line of the 64-point spectrum.
 
-| Setting (`RANGE`, `GAIN`) | Full scale | 64 cycles | 256 cycles | 1024 cycles | 1024 cycles, noise off |
-|---------------------------|------------|-----------|------------|-------------|------------------------|
-| 0, 0                      | 1.1 pF     | 8.5       | 2.0        | 0.4         | 0.4                    |
-| 0, 1                      | 2.2 pF     | 14        | 3.2        | 1.1         | 1.1                    |
-| 3, 1                      | 21 pF      | 146       | 30         | 9.7         | 8.3                    |
-| 3, 3                      | 43 pF      | 154       | 71         | 16          | 11                     |
+"Counter" is a plain count of ones over 1024 cycles. "sinc²" weights the
+last 2048 bits 1, 2, ... 1024 ... 2, 1 (two cascaded counters) and also
+gives one result every 1024 cycles; it removes most of the counter's own
+rounding error and shows what the analog circuit can do.
 
-Up to 1024 cycles the spread is mostly the modulator's own quantization:
-the noise-free run spreads about as much. The one case where noise adds
-visibly is `RANGE = 3`, `GAIN = 3` at 1024 cycles. 8192 cycles hold only 8
-independent 1024-cycle windows, so the 1024-cycle values are good to
-about ±25 %, and the 256-cycle values (32 windows) to about ±13 %. At
-`RANGE = 3` the white + 1/f fit follows the `.noise` spectrum within 28 %
-from 10 Hz to 30 kHz (within 2 % at `RANGE = 0`).
+Before layout, typical corner (tt, 27 °C, 1.8 V) unless marked; counter /
+sinc² where there are two values:
+
+| `RANGE` | `GAIN` | Full scale | Corner | ENOB [bits] | SINAD [dB] | THD [dB] | SFDR [dBc] | Error rms | Supply |
+|---------|--------|------------|--------|-------------|------------|----------|------------|-----------|--------|
+| 0       | 0      | 1.05 pF    | typical | 8.9 / 10.0 | 55.5 / 62.2 | -60.7 / -66.9 | 64.2 | 0.56 / 0.26 fF | 10.1 µA |
+| 0       | 1      | 2.10 pF    | typical | 9.2 / 10.9 | 57.1 / 67.2 | -60.2 / -70.7 | 64.2 | 0.93 / 0.29 fF | 9.9 µA |
+| 0       | 1      | 2.46 pF    | hh, 85 °C, 1.62 V | 9.1 / 11.3 | 56.4 / 69.5 | -60.9 / -73.1 | 64.5 | 1.21 / 0.27 fF | 7.8 µA |
+| 2       | 3      | 19.3 pF    | typical | 9.3 / 11.3 | 57.8 / 69.9 | -63.0 / -73.7 | 65.3 | 7.9 / 2.0 fF | 12.4 µA |
+| 3       | 3      | 39.5 pF    | typical | 9.4 / 11.2 | 58.5 / 69.3 | -62.3 / -72.7 | 67.6 | 14.9 / 4.3 fF | 12.1 µA |
+| 3       | 3      | 44.1 pF    | ss_hh, 85 °C, 1.62 V | 9.4 / 10.9 | 58.2 / 67.1 | -66.3 / -68.1 | 65.3 | 16.9 / 6.1 fF | 9.5 µA |
+
+After layout (extracted wire resistance and capacitance):
+
+| `RANGE` | `GAIN` | Full scale | Corner | ENOB [bits] | SINAD [dB] | THD [dB] | SFDR [dBc] | Error rms | Supply |
+|---------|--------|------------|--------|-------------|------------|----------|------------|-----------|--------|
+| 0       | 1      | 2.46 pF    | typical | 9.4 / 10.9 | 58.3 / 67.1 | -64.5 / -70.2 | 67.8 | 0.95 / 0.34 fF | 10.1 µA |
+| 3       | 3      | 45.1 pF    | typical | 9.2 / 11.2 | 57.1 / 69.2 | -61.2 / -71.6 | 65.9 | 20.1 / 5.0 fF | 12.4 µA |
+| 3       | 3      | 49.9 pF    | ss_hh, 85 °C, 1.62 V | 8.8 / 10.1 | 55.0 / 62.7 | -57.6 / -63.6 | 61.2 | 28 / 11.5 fF | 9.7 µA |
+
+What limits the result:
+
+- Counter: its own rounding. An ideal first-order modulator read by a
+  1024-cycle counter gives SINAD 56 dB, 9.0 bits; device noise dithers the
+  rounding slightly. The harmonics are below what 64 counter readings can
+  resolve (about -63 dB).
+- sinc²: device noise (SNR 67 to 72 dB; 62 dB at `GAIN = 0`, where the
+  same noise is a larger part of the smaller full scale). The harmonics
+  stay at -72 dBc or below, except at the slow corner of the widest
+  setting: after layout at ss_hh, 85 °C, 1.62 V the full scale is 50 pF,
+  the electrode swings from 26 to 71 pF, and the OTA does not quite settle
+  with the largest electrode (2nd and 3rd harmonic -68 dBc, 10.1 bits;
+  -70 / -80 dBc and 10.9 bits before layout, at 44 pF). Without the OTA
+  boost of `RANGE` 2 and 3 the typical corner after layout gave a 2nd
+  harmonic of -64 dBc and 9.8 bits.
+- 64 readings give each number to about ±1 dB.
+
+#### Noise of a static reading
+
+`sim/noise.py` holds the electrode still and reads it many times over
+8192 cycles (before layout, typical corner, device noise as in the sine
+test). The spread of the readings, 1 σ in fF:
+
+| `RANGE` | `GAIN` | Full scale | 64 cycles (0.26 ms) | 256 cycles (1 ms) | 1024 cycles (4.1 ms) |
+|---------|--------|------------|---------------------|-------------------|----------------------|
+| 0       | 0      | 1.05 pF    | 4.8 fF              | 2.0 fF            | 0.5 fF               |
+| 0       | 1      | 2.10 pF    | 14.5 fF             | 2.9 fF            | 1.1 fF               |
+| 3       | 1      | 19.7 pF    | 72 fF               | 23 fF             | 9.7 fF               |
+| 3       | 3      | 39.5 pF    | 281 fF              | 57 fF             | 19 fF                |
+
+With a still electrode the bit pattern nearly repeats, so the spread is
+mostly the counter's own rounding (one count is the full scale divided by
+the number of cycles). The same runs without device noise give the same
+spread except at `RANGE = 0`, `GAIN = 1` (2.0 and 0.85 fF at 256 and 1024
+cycles) and at `RANGE = 3`, `GAIN = 1` with 64 cycles (47 fF).
+
+#### Simulation notes
 
 All runs use the PDK models unchanged, with `reltol = 1e-4`. At the default
-`1e-3`, 2 of the 90 post-layout corner runs (ff, -40 °C, 1.98 V) jumped in
-one time step to a second solution of the xhigh_po equations, which exists
-only above about 43 V per resistor segment (`sim/sweep.py` explains). At
-`1e-4` one run did the same: before layout, hh, -40 °C, 1.62 V,
-`RANGE = 3`, the divider went from 0.03 V to 44 V at the first feedback
-edge and the supply current reversed. So `sim/sweep.py` checks every run.
-A supply draw outside 5–300 µA means the run has left the physical
-solution: `sweep.py` repeats it at `1e-5` and lists it in its output. Of
-the 1543 cached runs, only that one needed a repeat. At `1e-5` it reads
-D = 0.175 at 27.7 µA, in line with the neighbouring corners.
+`1e-3`, a fast clock edge can move the lower xhigh_po divider in one time
+step onto a second solution of the resistor model, which exists only above
+about 43 V per segment (`sim/sweep.py` explains). So `sim/sweep.py` checks
+every run: a supply draw outside 1–300 µA means the run has left the
+physical solution, and `sweep.py` repeats it at `1e-5`, starting from a
+computed operating point instead of all-zero initial conditions, and lists
+it in its output. A run can also land on that solution in its very first
+time step, before `EN` rises: one did (fast corner, 27 °C, 125 kHz), with
+the disabled divider at -1.9 kV and the supply at 2.3 mA, and the same at
+`1e-5`; from an operating point it reads normally. Of the runs behind the
+results in this document, two needed the rerun: the after-layout
+`RANGE = 3` corner run at ll, 27 °C, 1.8 V (baseline and step electrode)
+drew 2.9 mA at `1e-4` and read normally at `1e-5`.
 
-Clock rate: from 250 kHz to 1 MHz the gain stays within 0.39–0.40 /pF after
-layout (`RANGE = 0`), for 4 pF and 30 pF electrodes. With a 30 pF electrode
-the baseline drops by about 0.15 of full scale from 250 kHz to 1 MHz (0.11
-before layout) because the OTA has less time to settle, so calibrate `COMP`
-at the clock rate you use.
-Electrodes up to 54 pF were simulated at `RANGE = 3`.
+Clock rate: with `COMP` calibrated once at 250 kHz, the density of a
+4 pF and a 30 pF electrode is the same within one step (0.006)
+from 62.5 to 250 kHz, and so is the gain. At 500 kHz (not supported) the
+30 pF electrode no longer settles: its density drops by 0.06 and the gain
+by 2.5 % (schematic). After layout, from 62.5 to 250 kHz the 4 pF
+electrode stays within one step (0.006) and the 30 pF electrode within
+three (0.019, about 47 fF), the gain within 0.400–0.425 per pF; at 500 kHz
+the 30 pF electrode reads 0.062 lower than at 250 kHz. Each 200-cycle
+point counts the last 160 cycles, so one step is 1/160.
 
 ## How to test
 
@@ -236,32 +348,42 @@ The demo board's RP2040 can supply `clk` and count the bits.
 
 1. Connect a touch electrode to `ua[0]`. A copper pad of about 1 cm²
    works; cover it with tape or solder mask.
-2. Run `clk` at 500 kHz (up to 1 MHz; stay at or below 500 kHz if the
-   electrode and its wiring exceed about 20 pF).
+2. Run `clk` at 250 kHz. Slower works the same (62.5 to 250 kHz was
+   simulated); faster leaves the OTA too little time with large
+   electrodes.
 3. Set `EN = 1` (`ui_in[0]`), `GAIN = 1` (`ui_in[7:6] = 01`) and pick
    `RANGE` (`uio_in[1:0]`) for the size of the touch: `RANGE = 0` (about
    2.5 pF full scale) for a finger through an overlay, `RANGE = 2` or `3`
-   (12 or 25 pF) for bare electrodes, large touches, or long wiring. The
+   (11 or 23 pF) for bare electrodes, large touches, or long wiring. The
    uio pins are inputs (`uio_oe` is tied low inside the macro). Use
    `GAIN = 0` for the highest sensitivity at a given `RANGE` once the
-   baseline is calibrated, `GAIN = 3` for the widest span (up to 48 pF).
+   baseline is calibrated, `GAIN = 3` for the widest span (up to 45 pF).
 4. Measure the density: count the ones on `uo_out[0]` over N clock cycles,
    sampling on the rising edge of `clk` (`BIT` changes after the falling
    edge), and divide by N. Make N even, so that the chopper's `clk` / 2
-   tone cancels.
+   tone cancels. N = 1024 gives 244 readings per second at 250 kHz. For
+   1.5 to 2 more bits at the same rate, filter with sinc² instead of
+   counting: two accumulators in cascade over the last 2048 bits (see the
+   sine test above).
 5. Calibrate `COMP` (`ui_in[5:1]`) with nothing touching the electrode:
-   each step up lowers the density by about 1/(GAIN + 1) of full scale. Pick the code
-   that puts the untouched density at about 0.1–0.3, which leaves the rest
-   of the range for touches. A binary search takes five measurements.
+   each step up lowers the density by about 1/(GAIN + 1) of full scale.
+   Pick the code that puts the untouched density at about 0.1–0.3, which
+   leaves the rest of the range for touches. A binary search takes five
+   measurements.
 6. Track a slow-moving baseline of the density, and report a touch when it
    rises above the baseline by a threshold. At `GAIN = 1`, 0.05 is about
-   0.12 pF at `RANGE = 0` and 1.2 pF at `RANGE = 3`.
+   0.12 pF at `RANGE = 0` and 1.1 pF at `RANGE = 3`.
 
-With N cycles the density resolves 1/N of full scale. In simulation,
-device noise adds little to that up to 1024 cycles, except at the widest
-setting (see the noise table). At 500 kHz, a 10 ms window is 5000 cycles:
-from quantization alone, that is 0.5 fF at `GAIN = 1`, `RANGE = 0` and
-10 fF at the widest setting.
+With N cycles the counter resolves 1/N of full scale. At 250 kHz a 10 ms
+window is 2500 cycles: 1 fF at `GAIN = 1`, `RANGE = 0` and 18 fF at the
+widest setting, from the counter's rounding alone; see the noise table for
+what device noise adds.
+
+`RANGE` can change while the modulator runs. Switching from `RANGE = 3`
+to `1` and back (which also connects and disconnects `CMB` and turns the
+OTA boost off and on) with a 7 pF electrode, `GAIN = 3`, the density
+reaches its new value (0.20, 0.875, 0.20) within 8 cycles each way, with
+no lock-up; discard the first reading after a change.
 
 If the density reads 1.0 for every `COMP` code, the electrode, its wiring
 and the pin together exceed what `COMP` can cancel at this `RANGE` (about

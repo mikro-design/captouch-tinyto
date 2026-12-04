@@ -8,7 +8,9 @@ switched-capacitor sigma-delta (charge-balance) modulator. The electrode on
 cycle. A programmable capacitor DAC subtracts the untouched electrode's
 charge, so a touch of a fraction of a pF swings the output bitstream on
 `uo_out[0]` across a large part of its range. `GAIN` and `RANGE` set the
-full scale from 1.3 pF up to about 48 pF. Built as a custom-GDS analog
+full scale from 1.3 pF up to about 45 pF. It draws about 10 µA at a
+250 kHz clock (about 12.3 µA at RANGE 2 and 3, where the OTA gets extra
+current for the large electrodes). Built as a custom-GDS analog
 project for a Tiny Tapeout SKY130 shuttle, starting from
 [TinyTapeout/ttsky-analog-template](https://github.com/TinyTapeout/ttsky-analog-template).
 
@@ -18,11 +20,11 @@ project for a Tiny Tapeout SKY130 shuttle, starting from
 | Pin | Function |
 |-----|----------|
 | `ua[0]` | Touch electrode |
-| `clk` | Modulator clock, one sample per cycle (500 kHz recommended, 1 MHz max) |
+| `clk` | Modulator clock, one sample per cycle (250 kHz; 62.5 to 250 kHz simulated) |
 | `ui_in[0]` | EN: 1 = run, 0 = stop, electrode grounded |
 | `ui_in[5:1]` | COMP[4:0]: baseline compensation, 0.2 pF per LSB; each LSB cancels about 1.2 pF × M of electrode (after layout) |
 | `ui_in[7:6]` | GAIN[1:0]: full scale ≈ (GAIN + 1) × 1.2 pF × M of electrode capacitance |
-| `uio_in[1:0]` | RANGE[1:0]: VCM = VDPWR / 6, 12, 24 or 48, so M = 1, 2.2, 4.6 or 9.4 (full scale 2.5, 5.7, 12, 25 pF at GAIN = 1; up to 48 pF at GAIN = 3) |
+| `uio_in[1:0]` | RANGE[1:0]: VCM = VDPWR / 6, 12, 24 or 48, so M = 1, 2.2, 4.6 or 9.4 (full scale 2.5, 5.4, 11, 23 pF at GAIN = 1; up to 45 pF at GAIN = 3). RANGE[1] = 1 also switches out part of the OTA's Miller capacitor and adds about 2.8 µA of OTA current (first stage and output pull-up) for the large electrodes of RANGE 2/3 |
 | `uo_out[0]` | BIT: 1-bit output; its density of ones rises linearly with the electrode capacitance above the `COMP` baseline |
 
 Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
@@ -37,6 +39,7 @@ Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
 | `mag/*.mag` | Generated layout. Commit it, but edit the generator rather than the `.mag` files |
 | `sim/sweep.py` | ngspice sweeps: transfer function, RANGE settings, PVT corners, clock rate, enable/disable, Monte Carlo mismatch, readout |
 | `sim/noise.py` | Transient noise: device noise from an ngspice `.noise` analysis plus kT/C, injected into the transient; resolution of one reading |
+| `sim/dynamic.py` | Sine test: the electrode capacitance swings as a sine; SINAD, ENOB, THD and SFDR of counter and sinc² readings, optionally at a process corner |
 | `mag/extract.tcl`, `mag/pex_fix.py` | Extraction for LVS, and for simulation with wire resistance and capacitance |
 | `gds/`, `lef/` | Exported layout and abstract. **Commit these**; CI builds from them |
 | `src/project.v` | Blackbox Verilog stub declaring the macro's ports |
@@ -59,14 +62,15 @@ Override tool paths or the PDK location with `make MAGIC=... NETGEN=... PDK_ROOT
 ```sh
 make sim        # pre-layout: transfer, RANGE settings, 45 PVT conditions at RANGE 0
                 #   and 3, clock rate, enable
-make mc         # pre-layout Monte Carlo mismatch, 100 samples at RANGE 0 and 3
+make mc         # pre-layout Monte Carlo mismatch, 30 samples at RANGE 0 and 3
 make noise      # pre-layout transient noise: resolution of one reading (hours)
+make dynamic    # pre-layout sine test: ENOB, SINAD, THD, SFDR (hours)
 make read       # readout: counts for 15/16/17 and 35/36/37 pF electrodes
 make layout     # regenerate mag/*.mag from mag/gen_layout.py
 make drc        # magic DRC, full rules
 make lvs        # extracted layout vs. xschem netlist (netgen), device sizes checked
-make pex        # the sweeps plus 30-sample Monte Carlo on the extracted tile
-                #   (wire resistance and capacitance)
+make pex        # the sweeps, 15-sample Monte Carlo and the sine test on the
+                #   extracted tile (wire resistance and capacitance)
 make gds        # write gds/ and lef/, then commit them
 make all        # layout + drc + lvs + gds
 ```
@@ -85,8 +89,9 @@ LVS fails if they disagree, including on device sizes.
 
 Layout scheme:
 
-- **Core**: a bottom row of resistors and NMOS, a top row of PMOS and
-  standard cells, and a routing channel between them. Each device terminal
+- **Core**: a bottom row of resistors and NMOS, a top row of PMOS with
+  the standard cells to its right (in two rows sharing a ground rail,
+  within the PMOS row's height), and a routing channel between them. Each device terminal
   gets a via1 and a met2 stub into the channel, and each net owns one met3
   track there. Bottom-row-only nets take the low tracks and top-row-only
   nets the high ones, so stubs from the two rows can share x positions

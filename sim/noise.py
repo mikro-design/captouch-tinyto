@@ -50,10 +50,12 @@ import sweep
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOISEDIR = os.path.join(HERE, "noise")           # .spiceinit with enable_noisy_r
 KT = 1.380649e-23 * 300.15
-# trnoise sample time (25 MHz bandwidth). Not a round number: a trnoise
-# breakpoint that coincides with a clock, enable or kT/C step (all on a 1 ns
-# grid) up to rounding stops ngspice with "timestep too small"; see check_nt.
-NT = 19.9137e-9
+FCLK = 250e3
+# trnoise sample time (6.3 MHz bandwidth, over 10x the loop bandwidth at
+# 250 kHz). Not a round number: a trnoise breakpoint that coincides with a
+# clock, enable or kT/C step (all on a 1 ns grid) up to rounding stops ngspice
+# with "timestep too small"; see check_nt.
+NT = 79.6371e-9
 CPIN = 1e-12
 CINJ = 0.1e-12
 sweep.PORTMAP.update({"NGATE": "ngate", "NVG2": "nvg2", "NS": "ns", "NOUT": "nout", "NCH": "nch"})
@@ -86,7 +88,7 @@ def noisy(netlist):
     return f".include {out}", ports + ["NGATE", "NVG2", "NS", "NOUT", "NCH"]
 
 
-def check_nt(tstop, T=1e-6):
+def check_nt(tstop, T=1 / FCLK):
     """No trnoise breakpoint k NT within 1 fs of another breakpoint: clock
     edges (k T/2 + 0 / 2 ns), enable (T, T + 1 ns), kT/C steps (T/4 + k T/2 + 0 / 5 ns)."""
     t = np.arange(1, int(tstop / NT) + 2) * NT
@@ -108,7 +110,7 @@ def ngspice(deck, text, cwd=HERE):
 def trnoise_cal(alpha, tag=""):
     """Spectra of ngspice's trnoise at NT: white = PSD / (2 NA^2 NT) (1.0 if
     ideal), and c with flicker PSD = c NAMP^2 / f^alpha."""
-    deck = os.path.join(sweep.RUNS, f"noise_trnoise_cal{tag}_a{alpha:.2f}.spice")
+    deck = os.path.join(sweep.RUNS, f"noise_trnoise_cal{tag}_a{alpha:.2f}_{os.getpid()}.spice")
     dat = deck + ".dat"
     ngspice(deck, f"""* trnoise calibration
 .option seed=5
@@ -117,7 +119,7 @@ V2 f 0 dc 0 trnoise(0 {NT} {alpha:.2f} 1m)
 R1 w 0 1k
 R2 f 0 1k
 .control
-tran {NT} 20m
+tran {NT} {1e6 * NT:.6g}
 linearize v(w) v(f)
 wrdata {dat} v(w) v(f)
 .endc
@@ -138,7 +140,8 @@ def ota_noise(nd, rng, gain, comp, cx):
     """Input-referred noise of the OTA (incl. VCM divider, bias) from .noise:
     returns frequencies, PSD [V^2/Hz]."""
     include, ports = nd
-    deck = os.path.join(sweep.RUNS, f"noise_ac_{'pex' if 'pex' in include else 'sch'}_r{rng}_g{gain}.spice")
+    # per process: several runs (noise.py, dynamic.py) may analyse the same setting at once
+    deck = os.path.join(sweep.RUNS, f"noise_ac_{'pex' if 'pex' in include else 'sch'}_r{rng}_g{gain}_{os.getpid()}.spice")
     dat = deck + ".dat"
     vdd = 1.8
     bits = "".join(f"VC{i} c{i} 0 {vdd if comp >> i & 1 else 0}\n" for i in range(5))
@@ -215,19 +218,21 @@ def stats(bits, k, ls=(64, 256, 1024)):
     return out
 
 
-def prepare(dutinfo, nd, rng, gain, base, ncyc, T=1e-6):
-    """COMP, electrode, gain and the noise sources of one setting."""
+def prepare(dutinfo, nd, rng, gain, base, ncyc, T=1 / FCLK, pvt=None):
+    """COMP, electrode, gain and the noise sources of one setting. pvt: corner,
+    temp, vdd for the COMP and gain calibration (the .noise analysis stays at tt)."""
+    pvt = pvt or {}
     m = sweep.MULT[rng]
     comp = max(0, round((base + 1) / (1.05 * m)) - 1)
     for _ in range(5):                       # COMP: baseline inside the range (200 cycles)
-        d0 = sweep.run(dutinfo, cx=base * 1e-12, comp=comp, gain=gain, rng=rng)["d"]
+        d0 = sweep.run(dutinfo, cx=base * 1e-12, comp=comp, gain=gain, rng=rng, **pvt)["d"]
         if d0 is None or 0.02 <= d0 <= 0.98 or (comp == 0 and d0 < 0.02):
             break                            # (at GAIN = 0 one COMP step is ~ full scale)
         comp += 1 if d0 > 0.98 else -1
     fs = 1.05 * m * (gain + 1)
     cx = round(base + (0.45 - d0) * fs, 3)    # about 45 % of full scale
-    a = sweep.run(dutinfo, cx=cx * 1e-12, comp=comp, gain=gain, rng=rng)["d"]
-    b = sweep.run(dutinfo, cx=(cx + 0.3 * fs) * 1e-12, comp=comp, gain=gain, rng=rng)["d"]
+    a = sweep.run(dutinfo, cx=cx * 1e-12, comp=comp, gain=gain, rng=rng, **pvt)["d"]
+    b = sweep.run(dutinfo, cx=(cx + 0.3 * fs) * 1e-12, comp=comp, gain=gain, rng=rng, **pvt)["d"]
     k = (b - a) / (0.3 * fs)                  # full scale per pF
     if not k > 0:
         sys.exit(f"noise.py: no gain at RANGE {rng} GAIN {gain} (COMP {comp}, D {a} -> {b})")
@@ -241,18 +246,9 @@ def prepare(dutinfo, nd, rng, gain, base, ncyc, T=1e-6):
     lo = (f > 10) & (f < 3e4)
     dev = np.abs(np.sqrt(fitted[lo] / psd[lo]) - 1).max()
     cc, cf = comp * 0.2e-12, (gain + 1) * 0.2e-12
-    rnd = np.random.default_rng(1000 + 10 * rng + gain)
-    n_half = 2 * (ncyc + 40) + 2
-    sx = math.sqrt(KT / (cx * 1e-12 + CPIN))
-    si = math.sqrt(KT * (cc + cf)) / CINJ
-    ex = {}
-    for on in (True, False):
-        e = (f"VNOTA nvg2 ngate dc 0 trnoise({na:.4g} {NT} {alpha:.2f} {namp:.4g})\n" if on
-             else "VNOTA nvg2 ngate 0\n")
-        e += pwl("VNX", "xg", "0", list(rnd.normal(0, sx, n_half)) if on else [0.0] * 4, T)
-        e += f"CINJ ns ninj {CINJ}\n"
-        e += pwl("VINJ", "ninj", "0", list(rnd.normal(0, si, n_half)) if on else [0.0] * 4, T)
-        ex[on] = e
+    src = dict(na=na, alpha=alpha, namp=namp, sx=math.sqrt(KT / (cx * 1e-12 + CPIN)),
+               si=math.sqrt(KT * (cc + cf)) / CINJ)
+    ex = {on: sources(src, on, 1000 + 10 * rng + gain, ncyc, T) for on in (True, False)}
     txt = [f"RANGE {rng} GAIN {gain} COMP {comp} Cx {cx} pF: gain {k:.4f} FS/pF "
            f"(full scale {1 / k:.2f} pF)",
            "  OTA input noise (.noise): " + ", ".join(
@@ -263,7 +259,21 @@ def prepare(dutinfo, nd, rng, gain, base, ncyc, T=1e-6):
            f"10 Hz to 30 kHz (trnoise NA {na:.3g} V, NAMP {namp:.3g} V)",
            f"  kT/C per half period: electrode {math.sqrt(KT * (cx * 1e-12 + CPIN)) * 1e18:.0f} aC, "
            f"COMP/GAIN caps {math.sqrt(KT * (cc + cf)) * 1e18:.0f} aC"]
-    return dict(rng=rng, gain=gain, comp=comp, cx=cx, k=k, ex=ex, txt=txt)
+    return dict(rng=rng, gain=gain, comp=comp, cx=cx, k=k, ex=ex, txt=txt, src=src)
+
+
+def sources(src, on, seed, ncyc, T=1 / FCLK):
+    """Noise sources of one run (ncyc cycles after the 40 to settle): OTA input
+    noise (trnoise; its sequence follows ngspice's .option seed) and kT/C steps
+    on the electrode and the summing node drawn from numpy seed `seed`."""
+    rnd = np.random.default_rng(seed)
+    n_half = 2 * (ncyc + 40) + 2
+    e = (f"VNOTA nvg2 ngate dc 0 trnoise({src['na']:.4g} {NT} {src['alpha']:.2f} {src['namp']:.4g})\n"
+         if on else "VNOTA nvg2 ngate 0\n")
+    e += pwl("VNX", "xg", "0", list(rnd.normal(0, src["sx"], n_half)) if on else [0.0] * 4, T)
+    e += f"CINJ ns ninj {CINJ}\n"
+    e += pwl("VINJ", "ninj", "0", list(rnd.normal(0, src["si"], n_half)) if on else [0.0] * 4, T)
+    return e
 
 
 def longrun(nd, p, on, ncyc):
@@ -279,7 +289,7 @@ def main():
     os.makedirs(sweep.RUNS, exist_ok=True)
     dutinfo = sweep.dut(sys.argv[1])
     nd = noisy(sys.argv[1])
-    T = 1e-6
+    T = 1 / FCLK
     check_nt((ncyc + 40.5) * T, T)
     with ThreadPoolExecutor(len(SETTINGS)) as ex:
         preps = list(ex.map(lambda st: prepare(dutinfo, nd, *st, ncyc), SETTINGS))
