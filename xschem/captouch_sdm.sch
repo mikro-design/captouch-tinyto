@@ -888,426 +888,426 @@ N 2460 -580 2440 -580 {lab=TF2}
 C {devices/lab_pin.sym} 2440 -580 0 0 {name=l178 sig_type=std_logic lab=TF2}
 N 2500 -580 2520 -580 {lab=VGND}
 C {devices/lab_pin.sym} 2520 -580 0 1 {name=l179 sig_type=std_logic lab=VGND}
-T {Resistors (xhigh_po 0.35 um). RREF: 24 x L 10 in series (about 1.77 Mohm)} 300 -260 0 0 0.45 0.45 {}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 340 -140 0 0 {name=RREF_0
+T {Resistors (xhigh_po 0.35 um). RREF: 24 x L 10 in series (about 1.77 Mohm)} 300 -200 0 0 0.45 0.45 {}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 340 -80 0 0 {name=RREF_0
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 340 -170 340 -190 {lab=RT}
-C {devices/lab_pin.sym} 340 -190 0 1 {name=l180 sig_type=std_logic lab=RT}
-N 340 -110 340 -90 {lab=RR1}
-C {devices/lab_pin.sym} 340 -90 0 1 {name=l181 sig_type=std_logic lab=RR1}
-N 320 -140 300 -140 {lab=VGND}
-C {devices/lab_pin.sym} 300 -140 0 0 {name=l182 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 460 -140 0 0 {name=RREF_1
+N 340 -110 340 -130 {lab=RT}
+C {devices/lab_pin.sym} 340 -130 0 1 {name=l180 sig_type=std_logic lab=RT}
+N 340 -50 340 -30 {lab=RR1}
+C {devices/lab_pin.sym} 340 -30 0 1 {name=l181 sig_type=std_logic lab=RR1}
+N 320 -80 300 -80 {lab=VGND}
+C {devices/lab_pin.sym} 300 -80 0 0 {name=l182 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 460 -80 0 0 {name=RREF_1
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 460 -170 460 -190 {lab=RR1}
-C {devices/lab_pin.sym} 460 -190 0 1 {name=l183 sig_type=std_logic lab=RR1}
-N 460 -110 460 -90 {lab=RR2}
-C {devices/lab_pin.sym} 460 -90 0 1 {name=l184 sig_type=std_logic lab=RR2}
-N 440 -140 420 -140 {lab=VGND}
-C {devices/lab_pin.sym} 420 -140 0 0 {name=l185 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 580 -140 0 0 {name=RDIV_0
+N 460 -110 460 -130 {lab=RR1}
+C {devices/lab_pin.sym} 460 -130 0 1 {name=l183 sig_type=std_logic lab=RR1}
+N 460 -50 460 -30 {lab=RR2}
+C {devices/lab_pin.sym} 460 -30 0 1 {name=l184 sig_type=std_logic lab=RR2}
+N 440 -80 420 -80 {lab=VGND}
+C {devices/lab_pin.sym} 420 -80 0 0 {name=l185 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 580 -80 0 0 {name=RDIV_0
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 580 -170 580 -190 {lab=DT}
-C {devices/lab_pin.sym} 580 -190 0 1 {name=l186 sig_type=std_logic lab=DT}
-N 580 -110 580 -90 {lab=RD1}
-C {devices/lab_pin.sym} 580 -90 0 1 {name=l187 sig_type=std_logic lab=RD1}
-N 560 -140 540 -140 {lab=VGND}
-C {devices/lab_pin.sym} 540 -140 0 0 {name=l188 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 700 -140 0 0 {name=RDIV_1
+N 580 -110 580 -130 {lab=DT}
+C {devices/lab_pin.sym} 580 -130 0 1 {name=l186 sig_type=std_logic lab=DT}
+N 580 -50 580 -30 {lab=RD1}
+C {devices/lab_pin.sym} 580 -30 0 1 {name=l187 sig_type=std_logic lab=RD1}
+N 560 -80 540 -80 {lab=VGND}
+C {devices/lab_pin.sym} 540 -80 0 0 {name=l188 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 700 -80 0 0 {name=RDIV_1
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 700 -170 700 -190 {lab=RD1}
-C {devices/lab_pin.sym} 700 -190 0 1 {name=l189 sig_type=std_logic lab=RD1}
-N 700 -110 700 -90 {lab=RD2}
-C {devices/lab_pin.sym} 700 -90 0 1 {name=l190 sig_type=std_logic lab=RD2}
-N 680 -140 660 -140 {lab=VGND}
-C {devices/lab_pin.sym} 660 -140 0 0 {name=l191 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 820 -140 0 0 {name=RDIV_2
+N 700 -110 700 -130 {lab=RD1}
+C {devices/lab_pin.sym} 700 -130 0 1 {name=l189 sig_type=std_logic lab=RD1}
+N 700 -50 700 -30 {lab=RD2}
+C {devices/lab_pin.sym} 700 -30 0 1 {name=l190 sig_type=std_logic lab=RD2}
+N 680 -80 660 -80 {lab=VGND}
+C {devices/lab_pin.sym} 660 -80 0 0 {name=l191 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 820 -80 0 0 {name=RDIV_2
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 820 -170 820 -190 {lab=RD2}
-C {devices/lab_pin.sym} 820 -190 0 1 {name=l192 sig_type=std_logic lab=RD2}
-N 820 -110 820 -90 {lab=RD3}
-C {devices/lab_pin.sym} 820 -90 0 1 {name=l193 sig_type=std_logic lab=RD3}
-N 800 -140 780 -140 {lab=VGND}
-C {devices/lab_pin.sym} 780 -140 0 0 {name=l194 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 940 -140 0 0 {name=RDIV_3
+N 820 -110 820 -130 {lab=RD2}
+C {devices/lab_pin.sym} 820 -130 0 1 {name=l192 sig_type=std_logic lab=RD2}
+N 820 -50 820 -30 {lab=RD3}
+C {devices/lab_pin.sym} 820 -30 0 1 {name=l193 sig_type=std_logic lab=RD3}
+N 800 -80 780 -80 {lab=VGND}
+C {devices/lab_pin.sym} 780 -80 0 0 {name=l194 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 940 -80 0 0 {name=RDIV_3
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 940 -170 940 -190 {lab=RD3}
-C {devices/lab_pin.sym} 940 -190 0 1 {name=l195 sig_type=std_logic lab=RD3}
-N 940 -110 940 -90 {lab=RD4}
-C {devices/lab_pin.sym} 940 -90 0 1 {name=l196 sig_type=std_logic lab=RD4}
-N 920 -140 900 -140 {lab=VGND}
-C {devices/lab_pin.sym} 900 -140 0 0 {name=l197 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1060 -140 0 0 {name=RDIV_4
+N 940 -110 940 -130 {lab=RD3}
+C {devices/lab_pin.sym} 940 -130 0 1 {name=l195 sig_type=std_logic lab=RD3}
+N 940 -50 940 -30 {lab=RD4}
+C {devices/lab_pin.sym} 940 -30 0 1 {name=l196 sig_type=std_logic lab=RD4}
+N 920 -80 900 -80 {lab=VGND}
+C {devices/lab_pin.sym} 900 -80 0 0 {name=l197 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1060 -80 0 0 {name=RDIV_4
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 1060 -170 1060 -190 {lab=RD4}
-C {devices/lab_pin.sym} 1060 -190 0 1 {name=l198 sig_type=std_logic lab=RD4}
-N 1060 -110 1060 -90 {lab=RD5}
-C {devices/lab_pin.sym} 1060 -90 0 1 {name=l199 sig_type=std_logic lab=RD5}
-N 1040 -140 1020 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1020 -140 0 0 {name=l200 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1180 -140 0 0 {name=RDIV_5
+N 1060 -110 1060 -130 {lab=RD4}
+C {devices/lab_pin.sym} 1060 -130 0 1 {name=l198 sig_type=std_logic lab=RD4}
+N 1060 -50 1060 -30 {lab=RD5}
+C {devices/lab_pin.sym} 1060 -30 0 1 {name=l199 sig_type=std_logic lab=RD5}
+N 1040 -80 1020 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1020 -80 0 0 {name=l200 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1180 -80 0 0 {name=RDIV_5
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 1180 -170 1180 -190 {lab=RD5}
-C {devices/lab_pin.sym} 1180 -190 0 1 {name=l201 sig_type=std_logic lab=RD5}
-N 1180 -110 1180 -90 {lab=RD6}
-C {devices/lab_pin.sym} 1180 -90 0 1 {name=l202 sig_type=std_logic lab=RD6}
-N 1160 -140 1140 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1140 -140 0 0 {name=l203 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1300 -140 0 0 {name=RDIV_6
+N 1180 -110 1180 -130 {lab=RD5}
+C {devices/lab_pin.sym} 1180 -130 0 1 {name=l201 sig_type=std_logic lab=RD5}
+N 1180 -50 1180 -30 {lab=RD6}
+C {devices/lab_pin.sym} 1180 -30 0 1 {name=l202 sig_type=std_logic lab=RD6}
+N 1160 -80 1140 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1140 -80 0 0 {name=l203 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1300 -80 0 0 {name=RDIV_6
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 1300 -170 1300 -190 {lab=RD6}
-C {devices/lab_pin.sym} 1300 -190 0 1 {name=l204 sig_type=std_logic lab=RD6}
-N 1300 -110 1300 -90 {lab=RD7}
-C {devices/lab_pin.sym} 1300 -90 0 1 {name=l205 sig_type=std_logic lab=RD7}
-N 1280 -140 1260 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1260 -140 0 0 {name=l206 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1420 -140 0 0 {name=RDIV_7
+N 1300 -110 1300 -130 {lab=RD6}
+C {devices/lab_pin.sym} 1300 -130 0 1 {name=l204 sig_type=std_logic lab=RD6}
+N 1300 -50 1300 -30 {lab=RD7}
+C {devices/lab_pin.sym} 1300 -30 0 1 {name=l205 sig_type=std_logic lab=RD7}
+N 1280 -80 1260 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1260 -80 0 0 {name=l206 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p69.sym} 1420 -80 0 0 {name=RDIV_7
 L=34.1
 model=res_xhigh_po_0p69
 spiceprefix=X
 mult=1}
-N 1420 -170 1420 -190 {lab=RD7}
-C {devices/lab_pin.sym} 1420 -190 0 1 {name=l207 sig_type=std_logic lab=RD7}
-N 1420 -110 1420 -90 {lab=V6}
-C {devices/lab_pin.sym} 1420 -90 0 1 {name=l208 sig_type=std_logic lab=V6}
-N 1400 -140 1380 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1380 -140 0 0 {name=l209 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 1780 -140 0 0 {name=RDIVL_0
+N 1420 -110 1420 -130 {lab=RD7}
+C {devices/lab_pin.sym} 1420 -130 0 1 {name=l207 sig_type=std_logic lab=RD7}
+N 1420 -50 1420 -30 {lab=V6}
+C {devices/lab_pin.sym} 1420 -30 0 1 {name=l208 sig_type=std_logic lab=V6}
+N 1400 -80 1380 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1380 -80 0 0 {name=l209 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 1780 -80 0 0 {name=RDIVL_0
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 1780 -170 1780 -190 {lab=V6}
-C {devices/lab_pin.sym} 1780 -190 0 1 {name=l216 sig_type=std_logic lab=V6}
-N 1780 -110 1780 -90 {lab=RL1}
-C {devices/lab_pin.sym} 1780 -90 0 1 {name=l217 sig_type=std_logic lab=RL1}
-N 1760 -140 1740 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1740 -140 0 0 {name=l218 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 1900 -140 0 0 {name=RDIVL_1
+N 1780 -110 1780 -130 {lab=V6}
+C {devices/lab_pin.sym} 1780 -130 0 1 {name=l216 sig_type=std_logic lab=V6}
+N 1780 -50 1780 -30 {lab=RL1}
+C {devices/lab_pin.sym} 1780 -30 0 1 {name=l217 sig_type=std_logic lab=RL1}
+N 1760 -80 1740 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1740 -80 0 0 {name=l218 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 1900 -80 0 0 {name=RDIVL_1
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 1900 -170 1900 -190 {lab=RL1}
-C {devices/lab_pin.sym} 1900 -190 0 1 {name=l219 sig_type=std_logic lab=RL1}
-N 1900 -110 1900 -90 {lab=RL2}
-C {devices/lab_pin.sym} 1900 -90 0 1 {name=l220 sig_type=std_logic lab=RL2}
-N 1880 -140 1860 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1860 -140 0 0 {name=l221 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2020 -140 0 0 {name=RDIVL_2
+N 1900 -110 1900 -130 {lab=RL1}
+C {devices/lab_pin.sym} 1900 -130 0 1 {name=l219 sig_type=std_logic lab=RL1}
+N 1900 -50 1900 -30 {lab=RL2}
+C {devices/lab_pin.sym} 1900 -30 0 1 {name=l220 sig_type=std_logic lab=RL2}
+N 1880 -80 1860 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1860 -80 0 0 {name=l221 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2020 -80 0 0 {name=RDIVL_2
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 2020 -170 2020 -190 {lab=RL2}
-C {devices/lab_pin.sym} 2020 -190 0 1 {name=l222 sig_type=std_logic lab=RL2}
-N 2020 -110 2020 -90 {lab=RL3}
-C {devices/lab_pin.sym} 2020 -90 0 1 {name=l223 sig_type=std_logic lab=RL3}
-N 2000 -140 1980 -140 {lab=VGND}
-C {devices/lab_pin.sym} 1980 -140 0 0 {name=l224 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2140 -140 0 0 {name=RDIVL_3
+N 2020 -110 2020 -130 {lab=RL2}
+C {devices/lab_pin.sym} 2020 -130 0 1 {name=l222 sig_type=std_logic lab=RL2}
+N 2020 -50 2020 -30 {lab=RL3}
+C {devices/lab_pin.sym} 2020 -30 0 1 {name=l223 sig_type=std_logic lab=RL3}
+N 2000 -80 1980 -80 {lab=VGND}
+C {devices/lab_pin.sym} 1980 -80 0 0 {name=l224 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2140 -80 0 0 {name=RDIVL_3
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 2140 -170 2140 -190 {lab=RL3}
-C {devices/lab_pin.sym} 2140 -190 0 1 {name=l225 sig_type=std_logic lab=RL3}
-N 2140 -110 2140 -90 {lab=V12}
-C {devices/lab_pin.sym} 2140 -90 0 1 {name=l226 sig_type=std_logic lab=V12}
-N 2120 -140 2100 -140 {lab=VGND}
-C {devices/lab_pin.sym} 2100 -140 0 0 {name=l227 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2260 -140 0 0 {name=RDIVL_4
+N 2140 -110 2140 -130 {lab=RL3}
+C {devices/lab_pin.sym} 2140 -130 0 1 {name=l225 sig_type=std_logic lab=RL3}
+N 2140 -50 2140 -30 {lab=V12}
+C {devices/lab_pin.sym} 2140 -30 0 1 {name=l226 sig_type=std_logic lab=V12}
+N 2120 -80 2100 -80 {lab=VGND}
+C {devices/lab_pin.sym} 2100 -80 0 0 {name=l227 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2260 -80 0 0 {name=RDIVL_4
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 2260 -170 2260 -190 {lab=V12}
-C {devices/lab_pin.sym} 2260 -190 0 1 {name=l228 sig_type=std_logic lab=V12}
-N 2260 -110 2260 -90 {lab=RL5}
-C {devices/lab_pin.sym} 2260 -90 0 1 {name=l229 sig_type=std_logic lab=RL5}
-N 2240 -140 2220 -140 {lab=VGND}
-C {devices/lab_pin.sym} 2220 -140 0 0 {name=l230 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2380 -140 0 0 {name=RDIVL_5
+N 2260 -110 2260 -130 {lab=V12}
+C {devices/lab_pin.sym} 2260 -130 0 1 {name=l228 sig_type=std_logic lab=V12}
+N 2260 -50 2260 -30 {lab=RL5}
+C {devices/lab_pin.sym} 2260 -30 0 1 {name=l229 sig_type=std_logic lab=RL5}
+N 2240 -80 2220 -80 {lab=VGND}
+C {devices/lab_pin.sym} 2220 -80 0 0 {name=l230 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2380 -80 0 0 {name=RDIVL_5
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 2380 -170 2380 -190 {lab=RL5}
-C {devices/lab_pin.sym} 2380 -190 0 1 {name=l231 sig_type=std_logic lab=RL5}
-N 2380 -110 2380 -90 {lab=V24}
-C {devices/lab_pin.sym} 2380 -90 0 1 {name=l232 sig_type=std_logic lab=V24}
-N 2360 -140 2340 -140 {lab=VGND}
-C {devices/lab_pin.sym} 2340 -140 0 0 {name=l233 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2500 -140 0 0 {name=RDIVL_6
+N 2380 -110 2380 -130 {lab=RL5}
+C {devices/lab_pin.sym} 2380 -130 0 1 {name=l231 sig_type=std_logic lab=RL5}
+N 2380 -50 2380 -30 {lab=V24}
+C {devices/lab_pin.sym} 2380 -30 0 1 {name=l232 sig_type=std_logic lab=V24}
+N 2360 -80 2340 -80 {lab=VGND}
+C {devices/lab_pin.sym} 2340 -80 0 0 {name=l233 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2500 -80 0 0 {name=RDIVL_6
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 2500 -170 2500 -190 {lab=V24}
-C {devices/lab_pin.sym} 2500 -190 0 1 {name=l234 sig_type=std_logic lab=V24}
-N 2500 -110 2500 -90 {lab=V48}
-C {devices/lab_pin.sym} 2500 -90 0 1 {name=l235 sig_type=std_logic lab=V48}
-N 2480 -140 2460 -140 {lab=VGND}
-C {devices/lab_pin.sym} 2460 -140 0 0 {name=l236 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2620 -140 0 0 {name=RDIVL_7
+N 2500 -110 2500 -130 {lab=V24}
+C {devices/lab_pin.sym} 2500 -130 0 1 {name=l234 sig_type=std_logic lab=V24}
+N 2500 -50 2500 -30 {lab=V48}
+C {devices/lab_pin.sym} 2500 -30 0 1 {name=l235 sig_type=std_logic lab=V48}
+N 2480 -80 2460 -80 {lab=VGND}
+C {devices/lab_pin.sym} 2460 -80 0 0 {name=l236 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_2p85.sym} 2620 -80 0 0 {name=RDIVL_7
 L=30
 model=res_xhigh_po_2p85
 spiceprefix=X
 mult=1}
-N 2620 -170 2620 -190 {lab=V48}
-C {devices/lab_pin.sym} 2620 -190 0 1 {name=l237 sig_type=std_logic lab=V48}
-N 2620 -110 2620 -90 {lab=VGND}
-C {devices/lab_pin.sym} 2620 -90 0 1 {name=l238 sig_type=std_logic lab=VGND}
-N 2600 -140 2580 -140 {lab=VGND}
-C {devices/lab_pin.sym} 2580 -140 0 0 {name=l239 sig_type=std_logic lab=VGND}
-T {MIM capacitors (~2 fF/um2)} 300 0 0 0 0.45 0.45 {}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 340 120 0 0 {name=CC0 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
-N 340 90 340 70 {lab=CT0}
-C {devices/lab_pin.sym} 340 70 0 1 {name=l240 sig_type=std_logic lab=CT0}
-N 340 150 340 170 {lab=VGND}
-C {devices/lab_pin.sym} 340 170 0 1 {name=l241 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 500 120 0 0 {name=CC1 model=cap_mim_m3_1 W=10 L=20 MF=1 spiceprefix=X}
-N 500 90 500 70 {lab=CT1}
-C {devices/lab_pin.sym} 500 70 0 1 {name=l242 sig_type=std_logic lab=CT1}
-N 500 150 500 170 {lab=VGND}
-C {devices/lab_pin.sym} 500 170 0 1 {name=l243 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 660 120 0 0 {name=CC2 model=cap_mim_m3_1 W=20 L=20 MF=1 spiceprefix=X}
-N 660 90 660 70 {lab=CT2}
-C {devices/lab_pin.sym} 660 70 0 1 {name=l244 sig_type=std_logic lab=CT2}
-N 660 150 660 170 {lab=VGND}
-C {devices/lab_pin.sym} 660 170 0 1 {name=l245 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 820 120 0 0 {name=CC3 model=cap_mim_m3_1 W=20 L=20 MF=2 spiceprefix=X}
-N 820 90 820 70 {lab=CT3}
-C {devices/lab_pin.sym} 820 70 0 1 {name=l246 sig_type=std_logic lab=CT3}
-N 820 150 820 170 {lab=VGND}
-C {devices/lab_pin.sym} 820 170 0 1 {name=l247 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 980 120 0 0 {name=CC4 model=cap_mim_m3_1 W=20 L=20 MF=4 spiceprefix=X}
-N 980 90 980 70 {lab=CT4}
-C {devices/lab_pin.sym} 980 70 0 1 {name=l248 sig_type=std_logic lab=CT4}
-N 980 150 980 170 {lab=VGND}
-C {devices/lab_pin.sym} 980 170 0 1 {name=l249 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1140 120 0 0 {name=CF0 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
-N 1140 90 1140 70 {lab=FT0}
-C {devices/lab_pin.sym} 1140 70 0 1 {name=l250 sig_type=std_logic lab=FT0}
-N 1140 150 1140 170 {lab=VGND}
-C {devices/lab_pin.sym} 1140 170 0 1 {name=l251 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1300 120 0 0 {name=CF1 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
-N 1300 90 1300 70 {lab=FT1}
-C {devices/lab_pin.sym} 1300 70 0 1 {name=l252 sig_type=std_logic lab=FT1}
-N 1300 150 1300 170 {lab=VGND}
-C {devices/lab_pin.sym} 1300 170 0 1 {name=l253 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1460 120 0 0 {name=CF2 model=cap_mim_m3_1 W=10 L=20 MF=1 spiceprefix=X}
-N 1460 90 1460 70 {lab=FT2}
-C {devices/lab_pin.sym} 1460 70 0 1 {name=l254 sig_type=std_logic lab=FT2}
-N 1460 150 1460 170 {lab=VGND}
-C {devices/lab_pin.sym} 1460 170 0 1 {name=l255 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1620 120 0 0 {name=CINT model=cap_mim_m3_1 W=20 L=20 MF=4 spiceprefix=X}
-N 1620 90 1620 70 {lab=S}
-C {devices/lab_pin.sym} 1620 70 0 1 {name=l256 sig_type=std_logic lab=S}
-N 1620 150 1620 170 {lab=OUT}
-C {devices/lab_pin.sym} 1620 170 0 1 {name=l257 sig_type=std_logic lab=OUT}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1780 120 0 0 {name=CM model=cap_mim_m3_1 W=20 L=8 MF=1 spiceprefix=X}
-N 1780 90 1780 70 {lab=NZ}
-C {devices/lab_pin.sym} 1780 70 0 1 {name=l258 sig_type=std_logic lab=NZ}
-N 1780 150 1780 170 {lab=OUT}
-C {devices/lab_pin.sym} 1780 170 0 1 {name=l259 sig_type=std_logic lab=OUT}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1940 120 0 0 {name=CVT model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
-N 1940 90 1940 70 {lab=VCM}
-C {devices/lab_pin.sym} 1940 70 0 1 {name=l260 sig_type=std_logic lab=VCM}
-N 1940 150 1940 170 {lab=VDPWR}
-C {devices/lab_pin.sym} 1940 170 0 1 {name=l261 sig_type=std_logic lab=VDPWR}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 2100 120 0 0 {name=CVB model=cap_mim_m3_1 W=20 L=25 MF=1 spiceprefix=X}
-N 2100 90 2100 70 {lab=VCM}
-C {devices/lab_pin.sym} 2100 70 0 1 {name=l262 sig_type=std_logic lab=VCM}
-N 2100 150 2100 170 {lab=VGND}
-C {devices/lab_pin.sym} 2100 170 0 1 {name=l263 sig_type=std_logic lab=VGND}
-T {Clocks, switch gating, quantizer (sky130_fd_sc_hd)} 300 260 0 0 0.45 0.45 {}
-C {sky130_stdcells/inv_1.sym} 420 380 0 0 {name=xen VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 380 380 360 380 {lab=EN}
-C {devices/lab_pin.sym} 360 380 0 0 {name=l264 sig_type=std_logic lab=EN}
-N 460 380 480 380 {lab=EN_N}
-C {devices/lab_pin.sym} 480 380 0 1 {name=l265 sig_type=std_logic lab=EN_N}
-C {sky130_stdcells/and2_1.sym} 760 380 0 0 {name=xcg VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 700 360 680 360 {lab=CLK}
-C {devices/lab_pin.sym} 680 360 0 0 {name=l266 sig_type=std_logic lab=CLK}
-N 700 400 680 400 {lab=EN}
-C {devices/lab_pin.sym} 680 400 0 0 {name=l267 sig_type=std_logic lab=EN}
-N 820 380 840 380 {lab=CLKG}
-C {devices/lab_pin.sym} 840 380 0 1 {name=l268 sig_type=std_logic lab=CLKG}
-C {sky130_stdcells/inv_1.sym} 1100 380 0 0 {name=xcb VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1060 380 1040 380 {lab=CLKG}
-C {devices/lab_pin.sym} 1040 380 0 0 {name=l269 sig_type=std_logic lab=CLKG}
-N 1140 380 1160 380 {lab=CLKGB}
-C {devices/lab_pin.sym} 1160 380 0 1 {name=l270 sig_type=std_logic lab=CLKGB}
-C {sky130_stdcells/nor2_1.sym} 1440 380 0 0 {name=xn1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1380 360 1360 360 {lab=CLKG}
-C {devices/lab_pin.sym} 1360 360 0 0 {name=l271 sig_type=std_logic lab=CLKG}
-N 1380 400 1360 400 {lab=D2}
-C {devices/lab_pin.sym} 1360 400 0 0 {name=l272 sig_type=std_logic lab=D2}
-N 1500 380 1520 380 {lab=P1}
-C {devices/lab_pin.sym} 1520 380 0 1 {name=l273 sig_type=std_logic lab=P1}
-C {sky130_stdcells/nor2_1.sym} 1780 380 0 0 {name=xn2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1720 360 1700 360 {lab=CLKGB}
-C {devices/lab_pin.sym} 1700 360 0 0 {name=l274 sig_type=std_logic lab=CLKGB}
-N 1720 400 1700 400 {lab=D1}
-C {devices/lab_pin.sym} 1700 400 0 0 {name=l275 sig_type=std_logic lab=D1}
-N 1840 380 1860 380 {lab=P2}
-C {devices/lab_pin.sym} 1860 380 0 1 {name=l276 sig_type=std_logic lab=P2}
-C {sky130_stdcells/clkdlybuf4s50_1.sym} 2120 380 0 0 {name=xd1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2080 380 2060 380 {lab=P1}
-C {devices/lab_pin.sym} 2060 380 0 0 {name=l277 sig_type=std_logic lab=P1}
-N 2160 380 2180 380 {lab=D1}
-C {devices/lab_pin.sym} 2180 380 0 1 {name=l278 sig_type=std_logic lab=D1}
-C {sky130_stdcells/clkdlybuf4s50_1.sym} 2460 380 0 0 {name=xd2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2420 380 2400 380 {lab=P2}
-C {devices/lab_pin.sym} 2400 380 0 0 {name=l279 sig_type=std_logic lab=P2}
-N 2500 380 2520 380 {lab=D2}
-C {devices/lab_pin.sym} 2520 380 0 1 {name=l280 sig_type=std_logic lab=D2}
-C {sky130_stdcells/inv_1.sym} 420 540 0 0 {name=xp1b VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 380 540 360 540 {lab=P1}
-C {devices/lab_pin.sym} 360 540 0 0 {name=l281 sig_type=std_logic lab=P1}
-N 460 540 480 540 {lab=P1B}
-C {devices/lab_pin.sym} 480 540 0 1 {name=l282 sig_type=std_logic lab=P1B}
-C {sky130_stdcells/and2_1.sym} 760 540 0 0 {name=xtc0 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 700 520 680 520 {lab=P2}
-C {devices/lab_pin.sym} 680 520 0 0 {name=l283 sig_type=std_logic lab=P2}
-N 700 560 680 560 {lab=C0}
-C {devices/lab_pin.sym} 680 560 0 0 {name=l284 sig_type=std_logic lab=C0}
-N 820 540 840 540 {lab=TC0}
-C {devices/lab_pin.sym} 840 540 0 1 {name=l285 sig_type=std_logic lab=TC0}
-C {sky130_stdcells/and2_1.sym} 1100 540 0 0 {name=xtc1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1040 520 1020 520 {lab=P2}
-C {devices/lab_pin.sym} 1020 520 0 0 {name=l286 sig_type=std_logic lab=P2}
-N 1040 560 1020 560 {lab=C1}
-C {devices/lab_pin.sym} 1020 560 0 0 {name=l287 sig_type=std_logic lab=C1}
-N 1160 540 1180 540 {lab=TC1}
-C {devices/lab_pin.sym} 1180 540 0 1 {name=l288 sig_type=std_logic lab=TC1}
-C {sky130_stdcells/and2_1.sym} 1440 540 0 0 {name=xtc2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1380 520 1360 520 {lab=P2}
-C {devices/lab_pin.sym} 1360 520 0 0 {name=l289 sig_type=std_logic lab=P2}
-N 1380 560 1360 560 {lab=C2}
-C {devices/lab_pin.sym} 1360 560 0 0 {name=l290 sig_type=std_logic lab=C2}
-N 1500 540 1520 540 {lab=TC2}
-C {devices/lab_pin.sym} 1520 540 0 1 {name=l291 sig_type=std_logic lab=TC2}
-C {sky130_stdcells/and2_1.sym} 1780 540 0 0 {name=xtc3 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1720 520 1700 520 {lab=P2}
-C {devices/lab_pin.sym} 1700 520 0 0 {name=l292 sig_type=std_logic lab=P2}
-N 1720 560 1700 560 {lab=C3}
-C {devices/lab_pin.sym} 1700 560 0 0 {name=l293 sig_type=std_logic lab=C3}
-N 1840 540 1860 540 {lab=TC3}
-C {devices/lab_pin.sym} 1860 540 0 1 {name=l294 sig_type=std_logic lab=TC3}
-C {sky130_stdcells/and2_1.sym} 2120 540 0 0 {name=xtc4 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2060 520 2040 520 {lab=P2}
-C {devices/lab_pin.sym} 2040 520 0 0 {name=l295 sig_type=std_logic lab=P2}
-N 2060 560 2040 560 {lab=C4}
-C {devices/lab_pin.sym} 2040 560 0 0 {name=l296 sig_type=std_logic lab=C4}
-N 2180 540 2200 540 {lab=TC4}
-C {devices/lab_pin.sym} 2200 540 0 1 {name=l297 sig_type=std_logic lab=TC4}
-C {sky130_stdcells/and2_1.sym} 2460 540 0 0 {name=xtf0 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2400 520 2380 520 {lab=P2}
-C {devices/lab_pin.sym} 2380 520 0 0 {name=l298 sig_type=std_logic lab=P2}
-N 2400 560 2380 560 {lab=Q}
-C {devices/lab_pin.sym} 2380 560 0 0 {name=l299 sig_type=std_logic lab=Q}
-N 2520 540 2540 540 {lab=TF0}
-C {devices/lab_pin.sym} 2540 540 0 1 {name=l300 sig_type=std_logic lab=TF0}
-C {sky130_stdcells/and2_1.sym} 420 700 0 0 {name=xtf1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 360 680 340 680 {lab=TF0}
-C {devices/lab_pin.sym} 340 680 0 0 {name=l301 sig_type=std_logic lab=TF0}
-N 360 720 340 720 {lab=G0}
-C {devices/lab_pin.sym} 340 720 0 0 {name=l302 sig_type=std_logic lab=G0}
-N 480 700 500 700 {lab=TF1}
-C {devices/lab_pin.sym} 500 700 0 1 {name=l303 sig_type=std_logic lab=TF1}
-C {sky130_stdcells/and2_1.sym} 760 700 0 0 {name=xtf2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 700 680 680 680 {lab=TF0}
-C {devices/lab_pin.sym} 680 680 0 0 {name=l304 sig_type=std_logic lab=TF0}
-N 700 720 680 720 {lab=G1}
-C {devices/lab_pin.sym} 680 720 0 0 {name=l305 sig_type=std_logic lab=G1}
-N 820 700 840 700 {lab=TF2}
-C {devices/lab_pin.sym} 840 700 0 1 {name=l306 sig_type=std_logic lab=TF2}
-C {sky130_stdcells/inv_1.sym} 1100 700 0 0 {name=xcmp VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1060 700 1040 700 {lab=CMPN}
-C {devices/lab_pin.sym} 1040 700 0 0 {name=l307 sig_type=std_logic lab=CMPN}
-N 1140 700 1160 700 {lab=CMP}
-C {devices/lab_pin.sym} 1160 700 0 1 {name=l308 sig_type=std_logic lab=CMP}
-C {sky130_stdcells/dfrtp_1.sym} 1440 700 0 0 {name=xff VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1350 680 1330 680 {lab=CLKGB}
-C {devices/lab_pin.sym} 1330 680 0 0 {name=l309 sig_type=std_logic lab=CLKGB}
-N 1350 700 1330 700 {lab=CMP}
-C {devices/lab_pin.sym} 1330 700 0 0 {name=l310 sig_type=std_logic lab=CMP}
-N 1350 720 1330 720 {lab=EN}
-C {devices/lab_pin.sym} 1330 720 0 0 {name=l311 sig_type=std_logic lab=EN}
-N 1530 680 1550 680 {lab=Q}
-C {devices/lab_pin.sym} 1550 680 0 1 {name=l312 sig_type=std_logic lab=Q}
-C {sky130_stdcells/buf_2.sym} 1780 700 0 0 {name=xob VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1740 700 1720 700 {lab=Q}
-C {devices/lab_pin.sym} 1720 700 0 0 {name=l313 sig_type=std_logic lab=Q}
-N 1820 700 1840 700 {lab=BIT}
-C {devices/lab_pin.sym} 1840 700 0 1 {name=l314 sig_type=std_logic lab=BIT}
-C {sky130_stdcells/inv_1.sym} 2120 700 0 0 {name=xr0n VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2080 700 2060 700 {lab=R0}
-C {devices/lab_pin.sym} 2060 700 0 0 {name=l315 sig_type=std_logic lab=R0}
-N 2160 700 2180 700 {lab=R0N}
-C {devices/lab_pin.sym} 2180 700 0 1 {name=l316 sig_type=std_logic lab=R0N}
-C {sky130_stdcells/inv_1.sym} 2460 700 0 0 {name=xr1n VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2420 700 2400 700 {lab=R1}
-C {devices/lab_pin.sym} 2400 700 0 0 {name=l317 sig_type=std_logic lab=R1}
-N 2500 700 2520 700 {lab=R1N}
-C {devices/lab_pin.sym} 2520 700 0 1 {name=l318 sig_type=std_logic lab=R1N}
-C {sky130_stdcells/nor2_1.sym} 420 860 0 0 {name=xsl0 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 360 840 340 840 {lab=R0}
-C {devices/lab_pin.sym} 340 840 0 0 {name=l319 sig_type=std_logic lab=R0}
-N 360 880 340 880 {lab=R1}
-C {devices/lab_pin.sym} 340 880 0 0 {name=l320 sig_type=std_logic lab=R1}
-N 480 860 500 860 {lab=SL0}
-C {devices/lab_pin.sym} 500 860 0 1 {name=l321 sig_type=std_logic lab=SL0}
-C {sky130_stdcells/nor2_1.sym} 760 860 0 0 {name=xsl1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 700 840 680 840 {lab=R0N}
-C {devices/lab_pin.sym} 680 840 0 0 {name=l322 sig_type=std_logic lab=R0N}
-N 700 880 680 880 {lab=R1}
-C {devices/lab_pin.sym} 680 880 0 0 {name=l323 sig_type=std_logic lab=R1}
-N 820 860 840 860 {lab=SL1}
-C {devices/lab_pin.sym} 840 860 0 1 {name=l324 sig_type=std_logic lab=SL1}
-C {sky130_stdcells/nor2_1.sym} 1100 860 0 0 {name=xsl2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1040 840 1020 840 {lab=R0}
-C {devices/lab_pin.sym} 1020 840 0 0 {name=l325 sig_type=std_logic lab=R0}
-N 1040 880 1020 880 {lab=R1N}
-C {devices/lab_pin.sym} 1020 880 0 0 {name=l326 sig_type=std_logic lab=R1N}
-N 1160 860 1180 860 {lab=SL2}
-C {devices/lab_pin.sym} 1180 860 0 1 {name=l327 sig_type=std_logic lab=SL2}
-C {sky130_stdcells/and2_1.sym} 1440 860 0 0 {name=xsl3 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1380 840 1360 840 {lab=R0}
-C {devices/lab_pin.sym} 1360 840 0 0 {name=l328 sig_type=std_logic lab=R0}
-N 1380 880 1360 880 {lab=R1}
-C {devices/lab_pin.sym} 1360 880 0 0 {name=l329 sig_type=std_logic lab=R1}
-N 1500 860 1520 860 {lab=SL3}
-C {devices/lab_pin.sym} 1520 860 0 1 {name=l330 sig_type=std_logic lab=SL3}
+N 2620 -110 2620 -130 {lab=V48}
+C {devices/lab_pin.sym} 2620 -130 0 1 {name=l237 sig_type=std_logic lab=V48}
+N 2620 -50 2620 -30 {lab=VGND}
+C {devices/lab_pin.sym} 2620 -30 0 1 {name=l238 sig_type=std_logic lab=VGND}
+N 2600 -80 2580 -80 {lab=VGND}
+C {devices/lab_pin.sym} 2580 -80 0 0 {name=l239 sig_type=std_logic lab=VGND}
+T {MIM capacitors (~2 fF/um2)} 300 380 0 0 0.45 0.45 {}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 340 500 0 0 {name=CC0 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
+N 340 470 340 450 {lab=CT0}
+C {devices/lab_pin.sym} 340 450 0 1 {name=l240 sig_type=std_logic lab=CT0}
+N 340 530 340 550 {lab=VGND}
+C {devices/lab_pin.sym} 340 550 0 1 {name=l241 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 500 500 0 0 {name=CC1 model=cap_mim_m3_1 W=10 L=20 MF=1 spiceprefix=X}
+N 500 470 500 450 {lab=CT1}
+C {devices/lab_pin.sym} 500 450 0 1 {name=l242 sig_type=std_logic lab=CT1}
+N 500 530 500 550 {lab=VGND}
+C {devices/lab_pin.sym} 500 550 0 1 {name=l243 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 660 500 0 0 {name=CC2 model=cap_mim_m3_1 W=20 L=20 MF=1 spiceprefix=X}
+N 660 470 660 450 {lab=CT2}
+C {devices/lab_pin.sym} 660 450 0 1 {name=l244 sig_type=std_logic lab=CT2}
+N 660 530 660 550 {lab=VGND}
+C {devices/lab_pin.sym} 660 550 0 1 {name=l245 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 820 500 0 0 {name=CC3 model=cap_mim_m3_1 W=20 L=20 MF=2 spiceprefix=X}
+N 820 470 820 450 {lab=CT3}
+C {devices/lab_pin.sym} 820 450 0 1 {name=l246 sig_type=std_logic lab=CT3}
+N 820 530 820 550 {lab=VGND}
+C {devices/lab_pin.sym} 820 550 0 1 {name=l247 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 980 500 0 0 {name=CC4 model=cap_mim_m3_1 W=20 L=20 MF=4 spiceprefix=X}
+N 980 470 980 450 {lab=CT4}
+C {devices/lab_pin.sym} 980 450 0 1 {name=l248 sig_type=std_logic lab=CT4}
+N 980 530 980 550 {lab=VGND}
+C {devices/lab_pin.sym} 980 550 0 1 {name=l249 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1140 500 0 0 {name=CF0 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
+N 1140 470 1140 450 {lab=FT0}
+C {devices/lab_pin.sym} 1140 450 0 1 {name=l250 sig_type=std_logic lab=FT0}
+N 1140 530 1140 550 {lab=VGND}
+C {devices/lab_pin.sym} 1140 550 0 1 {name=l251 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1300 500 0 0 {name=CF1 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
+N 1300 470 1300 450 {lab=FT1}
+C {devices/lab_pin.sym} 1300 450 0 1 {name=l252 sig_type=std_logic lab=FT1}
+N 1300 530 1300 550 {lab=VGND}
+C {devices/lab_pin.sym} 1300 550 0 1 {name=l253 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1460 500 0 0 {name=CF2 model=cap_mim_m3_1 W=10 L=20 MF=1 spiceprefix=X}
+N 1460 470 1460 450 {lab=FT2}
+C {devices/lab_pin.sym} 1460 450 0 1 {name=l254 sig_type=std_logic lab=FT2}
+N 1460 530 1460 550 {lab=VGND}
+C {devices/lab_pin.sym} 1460 550 0 1 {name=l255 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1620 500 0 0 {name=CINT model=cap_mim_m3_1 W=20 L=20 MF=4 spiceprefix=X}
+N 1620 470 1620 450 {lab=S}
+C {devices/lab_pin.sym} 1620 450 0 1 {name=l256 sig_type=std_logic lab=S}
+N 1620 530 1620 550 {lab=OUT}
+C {devices/lab_pin.sym} 1620 550 0 1 {name=l257 sig_type=std_logic lab=OUT}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1780 500 0 0 {name=CM model=cap_mim_m3_1 W=20 L=8 MF=1 spiceprefix=X}
+N 1780 470 1780 450 {lab=NZ}
+C {devices/lab_pin.sym} 1780 450 0 1 {name=l258 sig_type=std_logic lab=NZ}
+N 1780 530 1780 550 {lab=OUT}
+C {devices/lab_pin.sym} 1780 550 0 1 {name=l259 sig_type=std_logic lab=OUT}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1940 500 0 0 {name=CVT model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
+N 1940 470 1940 450 {lab=VCM}
+C {devices/lab_pin.sym} 1940 450 0 1 {name=l260 sig_type=std_logic lab=VCM}
+N 1940 530 1940 550 {lab=VDPWR}
+C {devices/lab_pin.sym} 1940 550 0 1 {name=l261 sig_type=std_logic lab=VDPWR}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 2100 500 0 0 {name=CVB model=cap_mim_m3_1 W=20 L=25 MF=1 spiceprefix=X}
+N 2100 470 2100 450 {lab=VCM}
+C {devices/lab_pin.sym} 2100 450 0 1 {name=l262 sig_type=std_logic lab=VCM}
+N 2100 530 2100 550 {lab=VGND}
+C {devices/lab_pin.sym} 2100 550 0 1 {name=l263 sig_type=std_logic lab=VGND}
+T {Clocks, switch gating, quantizer (sky130_fd_sc_hd)} 300 640 0 0 0.45 0.45 {}
+C {sky130_stdcells/inv_1.sym} 420 760 0 0 {name=xen VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 380 760 360 760 {lab=EN}
+C {devices/lab_pin.sym} 360 760 0 0 {name=l264 sig_type=std_logic lab=EN}
+N 460 760 480 760 {lab=EN_N}
+C {devices/lab_pin.sym} 480 760 0 1 {name=l265 sig_type=std_logic lab=EN_N}
+C {sky130_stdcells/and2_1.sym} 760 760 0 0 {name=xcg VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 700 740 680 740 {lab=CLK}
+C {devices/lab_pin.sym} 680 740 0 0 {name=l266 sig_type=std_logic lab=CLK}
+N 700 780 680 780 {lab=EN}
+C {devices/lab_pin.sym} 680 780 0 0 {name=l267 sig_type=std_logic lab=EN}
+N 820 760 840 760 {lab=CLKG}
+C {devices/lab_pin.sym} 840 760 0 1 {name=l268 sig_type=std_logic lab=CLKG}
+C {sky130_stdcells/inv_1.sym} 1100 760 0 0 {name=xcb VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1060 760 1040 760 {lab=CLKG}
+C {devices/lab_pin.sym} 1040 760 0 0 {name=l269 sig_type=std_logic lab=CLKG}
+N 1140 760 1160 760 {lab=CLKGB}
+C {devices/lab_pin.sym} 1160 760 0 1 {name=l270 sig_type=std_logic lab=CLKGB}
+C {sky130_stdcells/nor2_1.sym} 1440 760 0 0 {name=xn1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1380 740 1360 740 {lab=CLKG}
+C {devices/lab_pin.sym} 1360 740 0 0 {name=l271 sig_type=std_logic lab=CLKG}
+N 1380 780 1360 780 {lab=D2}
+C {devices/lab_pin.sym} 1360 780 0 0 {name=l272 sig_type=std_logic lab=D2}
+N 1500 760 1520 760 {lab=P1}
+C {devices/lab_pin.sym} 1520 760 0 1 {name=l273 sig_type=std_logic lab=P1}
+C {sky130_stdcells/nor2_1.sym} 1780 760 0 0 {name=xn2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1720 740 1700 740 {lab=CLKGB}
+C {devices/lab_pin.sym} 1700 740 0 0 {name=l274 sig_type=std_logic lab=CLKGB}
+N 1720 780 1700 780 {lab=D1}
+C {devices/lab_pin.sym} 1700 780 0 0 {name=l275 sig_type=std_logic lab=D1}
+N 1840 760 1860 760 {lab=P2}
+C {devices/lab_pin.sym} 1860 760 0 1 {name=l276 sig_type=std_logic lab=P2}
+C {sky130_stdcells/clkdlybuf4s50_1.sym} 2120 760 0 0 {name=xd1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2080 760 2060 760 {lab=P1}
+C {devices/lab_pin.sym} 2060 760 0 0 {name=l277 sig_type=std_logic lab=P1}
+N 2160 760 2180 760 {lab=D1}
+C {devices/lab_pin.sym} 2180 760 0 1 {name=l278 sig_type=std_logic lab=D1}
+C {sky130_stdcells/clkdlybuf4s50_1.sym} 2460 760 0 0 {name=xd2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2420 760 2400 760 {lab=P2}
+C {devices/lab_pin.sym} 2400 760 0 0 {name=l279 sig_type=std_logic lab=P2}
+N 2500 760 2520 760 {lab=D2}
+C {devices/lab_pin.sym} 2520 760 0 1 {name=l280 sig_type=std_logic lab=D2}
+C {sky130_stdcells/inv_1.sym} 420 920 0 0 {name=xp1b VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 380 920 360 920 {lab=P1}
+C {devices/lab_pin.sym} 360 920 0 0 {name=l281 sig_type=std_logic lab=P1}
+N 460 920 480 920 {lab=P1B}
+C {devices/lab_pin.sym} 480 920 0 1 {name=l282 sig_type=std_logic lab=P1B}
+C {sky130_stdcells/and2_1.sym} 760 920 0 0 {name=xtc0 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 700 900 680 900 {lab=P2}
+C {devices/lab_pin.sym} 680 900 0 0 {name=l283 sig_type=std_logic lab=P2}
+N 700 940 680 940 {lab=C0}
+C {devices/lab_pin.sym} 680 940 0 0 {name=l284 sig_type=std_logic lab=C0}
+N 820 920 840 920 {lab=TC0}
+C {devices/lab_pin.sym} 840 920 0 1 {name=l285 sig_type=std_logic lab=TC0}
+C {sky130_stdcells/and2_1.sym} 1100 920 0 0 {name=xtc1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1040 900 1020 900 {lab=P2}
+C {devices/lab_pin.sym} 1020 900 0 0 {name=l286 sig_type=std_logic lab=P2}
+N 1040 940 1020 940 {lab=C1}
+C {devices/lab_pin.sym} 1020 940 0 0 {name=l287 sig_type=std_logic lab=C1}
+N 1160 920 1180 920 {lab=TC1}
+C {devices/lab_pin.sym} 1180 920 0 1 {name=l288 sig_type=std_logic lab=TC1}
+C {sky130_stdcells/and2_1.sym} 1440 920 0 0 {name=xtc2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1380 900 1360 900 {lab=P2}
+C {devices/lab_pin.sym} 1360 900 0 0 {name=l289 sig_type=std_logic lab=P2}
+N 1380 940 1360 940 {lab=C2}
+C {devices/lab_pin.sym} 1360 940 0 0 {name=l290 sig_type=std_logic lab=C2}
+N 1500 920 1520 920 {lab=TC2}
+C {devices/lab_pin.sym} 1520 920 0 1 {name=l291 sig_type=std_logic lab=TC2}
+C {sky130_stdcells/and2_1.sym} 1780 920 0 0 {name=xtc3 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1720 900 1700 900 {lab=P2}
+C {devices/lab_pin.sym} 1700 900 0 0 {name=l292 sig_type=std_logic lab=P2}
+N 1720 940 1700 940 {lab=C3}
+C {devices/lab_pin.sym} 1700 940 0 0 {name=l293 sig_type=std_logic lab=C3}
+N 1840 920 1860 920 {lab=TC3}
+C {devices/lab_pin.sym} 1860 920 0 1 {name=l294 sig_type=std_logic lab=TC3}
+C {sky130_stdcells/and2_1.sym} 2120 920 0 0 {name=xtc4 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2060 900 2040 900 {lab=P2}
+C {devices/lab_pin.sym} 2040 900 0 0 {name=l295 sig_type=std_logic lab=P2}
+N 2060 940 2040 940 {lab=C4}
+C {devices/lab_pin.sym} 2040 940 0 0 {name=l296 sig_type=std_logic lab=C4}
+N 2180 920 2200 920 {lab=TC4}
+C {devices/lab_pin.sym} 2200 920 0 1 {name=l297 sig_type=std_logic lab=TC4}
+C {sky130_stdcells/and2_1.sym} 2460 920 0 0 {name=xtf0 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2400 900 2380 900 {lab=P2}
+C {devices/lab_pin.sym} 2380 900 0 0 {name=l298 sig_type=std_logic lab=P2}
+N 2400 940 2380 940 {lab=Q}
+C {devices/lab_pin.sym} 2380 940 0 0 {name=l299 sig_type=std_logic lab=Q}
+N 2520 920 2540 920 {lab=TF0}
+C {devices/lab_pin.sym} 2540 920 0 1 {name=l300 sig_type=std_logic lab=TF0}
+C {sky130_stdcells/and2_1.sym} 420 1080 0 0 {name=xtf1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 360 1060 340 1060 {lab=TF0}
+C {devices/lab_pin.sym} 340 1060 0 0 {name=l301 sig_type=std_logic lab=TF0}
+N 360 1100 340 1100 {lab=G0}
+C {devices/lab_pin.sym} 340 1100 0 0 {name=l302 sig_type=std_logic lab=G0}
+N 480 1080 500 1080 {lab=TF1}
+C {devices/lab_pin.sym} 500 1080 0 1 {name=l303 sig_type=std_logic lab=TF1}
+C {sky130_stdcells/and2_1.sym} 760 1080 0 0 {name=xtf2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 700 1060 680 1060 {lab=TF0}
+C {devices/lab_pin.sym} 680 1060 0 0 {name=l304 sig_type=std_logic lab=TF0}
+N 700 1100 680 1100 {lab=G1}
+C {devices/lab_pin.sym} 680 1100 0 0 {name=l305 sig_type=std_logic lab=G1}
+N 820 1080 840 1080 {lab=TF2}
+C {devices/lab_pin.sym} 840 1080 0 1 {name=l306 sig_type=std_logic lab=TF2}
+C {sky130_stdcells/inv_1.sym} 1100 1080 0 0 {name=xcmp VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1060 1080 1040 1080 {lab=CMPN}
+C {devices/lab_pin.sym} 1040 1080 0 0 {name=l307 sig_type=std_logic lab=CMPN}
+N 1140 1080 1160 1080 {lab=CMP}
+C {devices/lab_pin.sym} 1160 1080 0 1 {name=l308 sig_type=std_logic lab=CMP}
+C {sky130_stdcells/dfrtp_1.sym} 1440 1080 0 0 {name=xff VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1350 1060 1330 1060 {lab=CLKGB}
+C {devices/lab_pin.sym} 1330 1060 0 0 {name=l309 sig_type=std_logic lab=CLKGB}
+N 1350 1080 1330 1080 {lab=CMP}
+C {devices/lab_pin.sym} 1330 1080 0 0 {name=l310 sig_type=std_logic lab=CMP}
+N 1350 1100 1330 1100 {lab=EN}
+C {devices/lab_pin.sym} 1330 1100 0 0 {name=l311 sig_type=std_logic lab=EN}
+N 1530 1060 1550 1060 {lab=Q}
+C {devices/lab_pin.sym} 1550 1060 0 1 {name=l312 sig_type=std_logic lab=Q}
+C {sky130_stdcells/buf_2.sym} 1780 1080 0 0 {name=xob VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1740 1080 1720 1080 {lab=Q}
+C {devices/lab_pin.sym} 1720 1080 0 0 {name=l313 sig_type=std_logic lab=Q}
+N 1820 1080 1840 1080 {lab=BIT}
+C {devices/lab_pin.sym} 1840 1080 0 1 {name=l314 sig_type=std_logic lab=BIT}
+C {sky130_stdcells/inv_1.sym} 2120 1080 0 0 {name=xr0n VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2080 1080 2060 1080 {lab=R0}
+C {devices/lab_pin.sym} 2060 1080 0 0 {name=l315 sig_type=std_logic lab=R0}
+N 2160 1080 2180 1080 {lab=R0N}
+C {devices/lab_pin.sym} 2180 1080 0 1 {name=l316 sig_type=std_logic lab=R0N}
+C {sky130_stdcells/inv_1.sym} 2460 1080 0 0 {name=xr1n VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2420 1080 2400 1080 {lab=R1}
+C {devices/lab_pin.sym} 2400 1080 0 0 {name=l317 sig_type=std_logic lab=R1}
+N 2500 1080 2520 1080 {lab=R1N}
+C {devices/lab_pin.sym} 2520 1080 0 1 {name=l318 sig_type=std_logic lab=R1N}
+C {sky130_stdcells/nor2_1.sym} 420 1240 0 0 {name=xsl0 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 360 1220 340 1220 {lab=R0}
+C {devices/lab_pin.sym} 340 1220 0 0 {name=l319 sig_type=std_logic lab=R0}
+N 360 1260 340 1260 {lab=R1}
+C {devices/lab_pin.sym} 340 1260 0 0 {name=l320 sig_type=std_logic lab=R1}
+N 480 1240 500 1240 {lab=SL0}
+C {devices/lab_pin.sym} 500 1240 0 1 {name=l321 sig_type=std_logic lab=SL0}
+C {sky130_stdcells/nor2_1.sym} 760 1240 0 0 {name=xsl1 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 700 1220 680 1220 {lab=R0N}
+C {devices/lab_pin.sym} 680 1220 0 0 {name=l322 sig_type=std_logic lab=R0N}
+N 700 1260 680 1260 {lab=R1}
+C {devices/lab_pin.sym} 680 1260 0 0 {name=l323 sig_type=std_logic lab=R1}
+N 820 1240 840 1240 {lab=SL1}
+C {devices/lab_pin.sym} 840 1240 0 1 {name=l324 sig_type=std_logic lab=SL1}
+C {sky130_stdcells/nor2_1.sym} 1100 1240 0 0 {name=xsl2 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1040 1220 1020 1220 {lab=R0}
+C {devices/lab_pin.sym} 1020 1220 0 0 {name=l325 sig_type=std_logic lab=R0}
+N 1040 1260 1020 1260 {lab=R1N}
+C {devices/lab_pin.sym} 1020 1260 0 0 {name=l326 sig_type=std_logic lab=R1N}
+N 1160 1240 1180 1240 {lab=SL2}
+C {devices/lab_pin.sym} 1180 1240 0 1 {name=l327 sig_type=std_logic lab=SL2}
+C {sky130_stdcells/and2_1.sym} 1440 1240 0 0 {name=xsl3 VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1380 1220 1360 1220 {lab=R0}
+C {devices/lab_pin.sym} 1360 1220 0 0 {name=l328 sig_type=std_logic lab=R0}
+N 1380 1260 1360 1260 {lab=R1}
+C {devices/lab_pin.sym} 1360 1260 0 0 {name=l329 sig_type=std_logic lab=R1}
+N 1500 1240 1520 1240 {lab=SL3}
+C {devices/lab_pin.sym} 1520 1240 0 1 {name=l330 sig_type=std_logic lab=SL3}
 T {OTA chopper: CH toggles at every P1 rising edge (phase 1, after the comparator decision).
 CH = 0: S -> MP1, VCM -> MP2 (gates GP1, GP2), diode MN3, output N2.  CH = 1: S -> MP2, VCM -> MP1, diode MN4, output N1.
 The OTA offset and 1/f noise alternate in sign between cycles and cancel in the charge balance.} 260 -460 0 0 0.35 0.35 {}
@@ -1479,272 +1479,272 @@ N 1820 -340 1800 -340 {lab=CH}
 C {devices/lab_pin.sym} 1800 -340 0 0 {name=l361 sig_type=std_logic lab=CH}
 N 1860 -340 1880 -340 {lab=VGND}
 C {devices/lab_pin.sym} 1880 -340 0 1 {name=l362 sig_type=std_logic lab=VGND}
-C {sky130_stdcells/dfrtp_1.sym} 1780 860 0 0 {name=xch VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 1690 840 1670 840 {lab=P1}
-C {devices/lab_pin.sym} 1670 840 0 0 {name=l363 sig_type=std_logic lab=P1}
-N 1690 860 1670 860 {lab=CHB}
-C {devices/lab_pin.sym} 1670 860 0 0 {name=l364 sig_type=std_logic lab=CHB}
-N 1690 880 1670 880 {lab=EN}
-C {devices/lab_pin.sym} 1670 880 0 0 {name=l365 sig_type=std_logic lab=EN}
-N 1870 840 1890 840 {lab=CH}
-C {devices/lab_pin.sym} 1890 840 0 1 {name=l366 sig_type=std_logic lab=CH}
-C {sky130_stdcells/inv_1.sym} 2120 860 0 0 {name=xchb VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
-N 2080 860 2060 860 {lab=CH}
-C {devices/lab_pin.sym} 2060 860 0 0 {name=l367 sig_type=std_logic lab=CH}
-N 2160 860 2180 860 {lab=CHB}
-C {devices/lab_pin.sym} 2180 860 0 1 {name=l368 sig_type=std_logic lab=CHB}
-C {devices/title.sym} 160 1100 0 0 {name=l0 author="Mikro Design"}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 340 1400 0 0 {name=RREF_2
+C {sky130_stdcells/dfrtp_1.sym} 1780 1240 0 0 {name=xch VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 1690 1220 1670 1220 {lab=P1}
+C {devices/lab_pin.sym} 1670 1220 0 0 {name=l363 sig_type=std_logic lab=P1}
+N 1690 1240 1670 1240 {lab=CHB}
+C {devices/lab_pin.sym} 1670 1240 0 0 {name=l364 sig_type=std_logic lab=CHB}
+N 1690 1260 1670 1260 {lab=EN}
+C {devices/lab_pin.sym} 1670 1260 0 0 {name=l365 sig_type=std_logic lab=EN}
+N 1870 1220 1890 1220 {lab=CH}
+C {devices/lab_pin.sym} 1890 1220 0 1 {name=l366 sig_type=std_logic lab=CH}
+C {sky130_stdcells/inv_1.sym} 2120 1240 0 0 {name=xchb VGND=VGND VNB=VGND VPB=VDPWR VPWR=VDPWR prefix=sky130_fd_sc_hd__ }
+N 2080 1240 2060 1240 {lab=CH}
+C {devices/lab_pin.sym} 2060 1240 0 0 {name=l367 sig_type=std_logic lab=CH}
+N 2160 1240 2180 1240 {lab=CHB}
+C {devices/lab_pin.sym} 2180 1240 0 1 {name=l368 sig_type=std_logic lab=CHB}
+C {devices/title.sym} 160 1460 0 0 {name=l0 author="Mikro Design"}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 340 80 0 0 {name=RREF_2
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 340 1370 340 1350 {lab=RR2}
-C {devices/lab_pin.sym} 340 1350 0 1 {name=l369 sig_type=std_logic lab=RR2}
-N 340 1430 340 1450 {lab=RR3}
-C {devices/lab_pin.sym} 340 1450 0 1 {name=l370 sig_type=std_logic lab=RR3}
-N 320 1400 300 1400 {lab=VGND}
-C {devices/lab_pin.sym} 300 1400 0 0 {name=l371 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 460 1400 0 0 {name=RREF_3
+N 340 50 340 30 {lab=RR2}
+C {devices/lab_pin.sym} 340 30 0 1 {name=l369 sig_type=std_logic lab=RR2}
+N 340 110 340 130 {lab=RR3}
+C {devices/lab_pin.sym} 340 130 0 1 {name=l370 sig_type=std_logic lab=RR3}
+N 320 80 300 80 {lab=VGND}
+C {devices/lab_pin.sym} 300 80 0 0 {name=l371 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 460 80 0 0 {name=RREF_3
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 460 1370 460 1350 {lab=RR3}
-C {devices/lab_pin.sym} 460 1350 0 1 {name=l372 sig_type=std_logic lab=RR3}
-N 460 1430 460 1450 {lab=RR4}
-C {devices/lab_pin.sym} 460 1450 0 1 {name=l373 sig_type=std_logic lab=RR4}
-N 440 1400 420 1400 {lab=VGND}
-C {devices/lab_pin.sym} 420 1400 0 0 {name=l374 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 580 1400 0 0 {name=RREF_4
+N 460 50 460 30 {lab=RR3}
+C {devices/lab_pin.sym} 460 30 0 1 {name=l372 sig_type=std_logic lab=RR3}
+N 460 110 460 130 {lab=RR4}
+C {devices/lab_pin.sym} 460 130 0 1 {name=l373 sig_type=std_logic lab=RR4}
+N 440 80 420 80 {lab=VGND}
+C {devices/lab_pin.sym} 420 80 0 0 {name=l374 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 580 80 0 0 {name=RREF_4
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 580 1370 580 1350 {lab=RR4}
-C {devices/lab_pin.sym} 580 1350 0 1 {name=l375 sig_type=std_logic lab=RR4}
-N 580 1430 580 1450 {lab=RR5}
-C {devices/lab_pin.sym} 580 1450 0 1 {name=l376 sig_type=std_logic lab=RR5}
-N 560 1400 540 1400 {lab=VGND}
-C {devices/lab_pin.sym} 540 1400 0 0 {name=l377 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 700 1400 0 0 {name=RREF_5
+N 580 50 580 30 {lab=RR4}
+C {devices/lab_pin.sym} 580 30 0 1 {name=l375 sig_type=std_logic lab=RR4}
+N 580 110 580 130 {lab=RR5}
+C {devices/lab_pin.sym} 580 130 0 1 {name=l376 sig_type=std_logic lab=RR5}
+N 560 80 540 80 {lab=VGND}
+C {devices/lab_pin.sym} 540 80 0 0 {name=l377 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 700 80 0 0 {name=RREF_5
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 700 1370 700 1350 {lab=RR5}
-C {devices/lab_pin.sym} 700 1350 0 1 {name=l378 sig_type=std_logic lab=RR5}
-N 700 1430 700 1450 {lab=RR6}
-C {devices/lab_pin.sym} 700 1450 0 1 {name=l379 sig_type=std_logic lab=RR6}
-N 680 1400 660 1400 {lab=VGND}
-C {devices/lab_pin.sym} 660 1400 0 0 {name=l380 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 820 1400 0 0 {name=RREF_6
+N 700 50 700 30 {lab=RR5}
+C {devices/lab_pin.sym} 700 30 0 1 {name=l378 sig_type=std_logic lab=RR5}
+N 700 110 700 130 {lab=RR6}
+C {devices/lab_pin.sym} 700 130 0 1 {name=l379 sig_type=std_logic lab=RR6}
+N 680 80 660 80 {lab=VGND}
+C {devices/lab_pin.sym} 660 80 0 0 {name=l380 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 820 80 0 0 {name=RREF_6
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 820 1370 820 1350 {lab=RR6}
-C {devices/lab_pin.sym} 820 1350 0 1 {name=l381 sig_type=std_logic lab=RR6}
-N 820 1430 820 1450 {lab=RR7}
-C {devices/lab_pin.sym} 820 1450 0 1 {name=l382 sig_type=std_logic lab=RR7}
-N 800 1400 780 1400 {lab=VGND}
-C {devices/lab_pin.sym} 780 1400 0 0 {name=l383 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 940 1400 0 0 {name=RREF_7
+N 820 50 820 30 {lab=RR6}
+C {devices/lab_pin.sym} 820 30 0 1 {name=l381 sig_type=std_logic lab=RR6}
+N 820 110 820 130 {lab=RR7}
+C {devices/lab_pin.sym} 820 130 0 1 {name=l382 sig_type=std_logic lab=RR7}
+N 800 80 780 80 {lab=VGND}
+C {devices/lab_pin.sym} 780 80 0 0 {name=l383 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 940 80 0 0 {name=RREF_7
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 940 1370 940 1350 {lab=RR7}
-C {devices/lab_pin.sym} 940 1350 0 1 {name=l384 sig_type=std_logic lab=RR7}
-N 940 1430 940 1450 {lab=RR8}
-C {devices/lab_pin.sym} 940 1450 0 1 {name=l385 sig_type=std_logic lab=RR8}
-N 920 1400 900 1400 {lab=VGND}
-C {devices/lab_pin.sym} 900 1400 0 0 {name=l386 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1060 1400 0 0 {name=RREF_8
+N 940 50 940 30 {lab=RR7}
+C {devices/lab_pin.sym} 940 30 0 1 {name=l384 sig_type=std_logic lab=RR7}
+N 940 110 940 130 {lab=RR8}
+C {devices/lab_pin.sym} 940 130 0 1 {name=l385 sig_type=std_logic lab=RR8}
+N 920 80 900 80 {lab=VGND}
+C {devices/lab_pin.sym} 900 80 0 0 {name=l386 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1060 80 0 0 {name=RREF_8
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1060 1370 1060 1350 {lab=RR8}
-C {devices/lab_pin.sym} 1060 1350 0 1 {name=l387 sig_type=std_logic lab=RR8}
-N 1060 1430 1060 1450 {lab=RR9}
-C {devices/lab_pin.sym} 1060 1450 0 1 {name=l388 sig_type=std_logic lab=RR9}
-N 1040 1400 1020 1400 {lab=VGND}
-C {devices/lab_pin.sym} 1020 1400 0 0 {name=l389 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1180 1400 0 0 {name=RREF_9
+N 1060 50 1060 30 {lab=RR8}
+C {devices/lab_pin.sym} 1060 30 0 1 {name=l387 sig_type=std_logic lab=RR8}
+N 1060 110 1060 130 {lab=RR9}
+C {devices/lab_pin.sym} 1060 130 0 1 {name=l388 sig_type=std_logic lab=RR9}
+N 1040 80 1020 80 {lab=VGND}
+C {devices/lab_pin.sym} 1020 80 0 0 {name=l389 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1180 80 0 0 {name=RREF_9
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1180 1370 1180 1350 {lab=RR9}
-C {devices/lab_pin.sym} 1180 1350 0 1 {name=l390 sig_type=std_logic lab=RR9}
-N 1180 1430 1180 1450 {lab=RR10}
-C {devices/lab_pin.sym} 1180 1450 0 1 {name=l391 sig_type=std_logic lab=RR10}
-N 1160 1400 1140 1400 {lab=VGND}
-C {devices/lab_pin.sym} 1140 1400 0 0 {name=l392 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1300 1400 0 0 {name=RREF_10
+N 1180 50 1180 30 {lab=RR9}
+C {devices/lab_pin.sym} 1180 30 0 1 {name=l390 sig_type=std_logic lab=RR9}
+N 1180 110 1180 130 {lab=RR10}
+C {devices/lab_pin.sym} 1180 130 0 1 {name=l391 sig_type=std_logic lab=RR10}
+N 1160 80 1140 80 {lab=VGND}
+C {devices/lab_pin.sym} 1140 80 0 0 {name=l392 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1300 80 0 0 {name=RREF_10
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1300 1370 1300 1350 {lab=RR10}
-C {devices/lab_pin.sym} 1300 1350 0 1 {name=l393 sig_type=std_logic lab=RR10}
-N 1300 1430 1300 1450 {lab=RR11}
-C {devices/lab_pin.sym} 1300 1450 0 1 {name=l394 sig_type=std_logic lab=RR11}
-N 1280 1400 1260 1400 {lab=VGND}
-C {devices/lab_pin.sym} 1260 1400 0 0 {name=l395 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1420 1400 0 0 {name=RREF_11
+N 1300 50 1300 30 {lab=RR10}
+C {devices/lab_pin.sym} 1300 30 0 1 {name=l393 sig_type=std_logic lab=RR10}
+N 1300 110 1300 130 {lab=RR11}
+C {devices/lab_pin.sym} 1300 130 0 1 {name=l394 sig_type=std_logic lab=RR11}
+N 1280 80 1260 80 {lab=VGND}
+C {devices/lab_pin.sym} 1260 80 0 0 {name=l395 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1420 80 0 0 {name=RREF_11
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1420 1370 1420 1350 {lab=RR11}
-C {devices/lab_pin.sym} 1420 1350 0 1 {name=l396 sig_type=std_logic lab=RR11}
-N 1420 1430 1420 1450 {lab=RR12}
-C {devices/lab_pin.sym} 1420 1450 0 1 {name=l397 sig_type=std_logic lab=RR12}
-N 1400 1400 1380 1400 {lab=VGND}
-C {devices/lab_pin.sym} 1380 1400 0 0 {name=l398 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1540 1400 0 0 {name=RREF_12
+N 1420 50 1420 30 {lab=RR11}
+C {devices/lab_pin.sym} 1420 30 0 1 {name=l396 sig_type=std_logic lab=RR11}
+N 1420 110 1420 130 {lab=RR12}
+C {devices/lab_pin.sym} 1420 130 0 1 {name=l397 sig_type=std_logic lab=RR12}
+N 1400 80 1380 80 {lab=VGND}
+C {devices/lab_pin.sym} 1380 80 0 0 {name=l398 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1540 80 0 0 {name=RREF_12
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1540 1370 1540 1350 {lab=RR12}
-C {devices/lab_pin.sym} 1540 1350 0 1 {name=l399 sig_type=std_logic lab=RR12}
-N 1540 1430 1540 1450 {lab=RR13}
-C {devices/lab_pin.sym} 1540 1450 0 1 {name=l400 sig_type=std_logic lab=RR13}
-N 1520 1400 1500 1400 {lab=VGND}
-C {devices/lab_pin.sym} 1500 1400 0 0 {name=l401 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 340 1560 0 0 {name=RREF_13
+N 1540 50 1540 30 {lab=RR12}
+C {devices/lab_pin.sym} 1540 30 0 1 {name=l399 sig_type=std_logic lab=RR12}
+N 1540 110 1540 130 {lab=RR13}
+C {devices/lab_pin.sym} 1540 130 0 1 {name=l400 sig_type=std_logic lab=RR13}
+N 1520 80 1500 80 {lab=VGND}
+C {devices/lab_pin.sym} 1500 80 0 0 {name=l401 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 340 240 0 0 {name=RREF_13
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 340 1530 340 1510 {lab=RR13}
-C {devices/lab_pin.sym} 340 1510 0 1 {name=l402 sig_type=std_logic lab=RR13}
-N 340 1590 340 1610 {lab=RR14}
-C {devices/lab_pin.sym} 340 1610 0 1 {name=l403 sig_type=std_logic lab=RR14}
-N 320 1560 300 1560 {lab=VGND}
-C {devices/lab_pin.sym} 300 1560 0 0 {name=l404 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 460 1560 0 0 {name=RREF_14
+N 340 210 340 190 {lab=RR13}
+C {devices/lab_pin.sym} 340 190 0 1 {name=l402 sig_type=std_logic lab=RR13}
+N 340 270 340 290 {lab=RR14}
+C {devices/lab_pin.sym} 340 290 0 1 {name=l403 sig_type=std_logic lab=RR14}
+N 320 240 300 240 {lab=VGND}
+C {devices/lab_pin.sym} 300 240 0 0 {name=l404 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 460 240 0 0 {name=RREF_14
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 460 1530 460 1510 {lab=RR14}
-C {devices/lab_pin.sym} 460 1510 0 1 {name=l405 sig_type=std_logic lab=RR14}
-N 460 1590 460 1610 {lab=RR15}
-C {devices/lab_pin.sym} 460 1610 0 1 {name=l406 sig_type=std_logic lab=RR15}
-N 440 1560 420 1560 {lab=VGND}
-C {devices/lab_pin.sym} 420 1560 0 0 {name=l407 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 580 1560 0 0 {name=RREF_15
+N 460 210 460 190 {lab=RR14}
+C {devices/lab_pin.sym} 460 190 0 1 {name=l405 sig_type=std_logic lab=RR14}
+N 460 270 460 290 {lab=RR15}
+C {devices/lab_pin.sym} 460 290 0 1 {name=l406 sig_type=std_logic lab=RR15}
+N 440 240 420 240 {lab=VGND}
+C {devices/lab_pin.sym} 420 240 0 0 {name=l407 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 580 240 0 0 {name=RREF_15
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 580 1530 580 1510 {lab=RR15}
-C {devices/lab_pin.sym} 580 1510 0 1 {name=l408 sig_type=std_logic lab=RR15}
-N 580 1590 580 1610 {lab=RR16}
-C {devices/lab_pin.sym} 580 1610 0 1 {name=l409 sig_type=std_logic lab=RR16}
-N 560 1560 540 1560 {lab=VGND}
-C {devices/lab_pin.sym} 540 1560 0 0 {name=l410 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 700 1560 0 0 {name=RREF_16
+N 580 210 580 190 {lab=RR15}
+C {devices/lab_pin.sym} 580 190 0 1 {name=l408 sig_type=std_logic lab=RR15}
+N 580 270 580 290 {lab=RR16}
+C {devices/lab_pin.sym} 580 290 0 1 {name=l409 sig_type=std_logic lab=RR16}
+N 560 240 540 240 {lab=VGND}
+C {devices/lab_pin.sym} 540 240 0 0 {name=l410 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 700 240 0 0 {name=RREF_16
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 700 1530 700 1510 {lab=RR16}
-C {devices/lab_pin.sym} 700 1510 0 1 {name=l411 sig_type=std_logic lab=RR16}
-N 700 1590 700 1610 {lab=RR17}
-C {devices/lab_pin.sym} 700 1610 0 1 {name=l412 sig_type=std_logic lab=RR17}
-N 680 1560 660 1560 {lab=VGND}
-C {devices/lab_pin.sym} 660 1560 0 0 {name=l413 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 820 1560 0 0 {name=RREF_17
+N 700 210 700 190 {lab=RR16}
+C {devices/lab_pin.sym} 700 190 0 1 {name=l411 sig_type=std_logic lab=RR16}
+N 700 270 700 290 {lab=RR17}
+C {devices/lab_pin.sym} 700 290 0 1 {name=l412 sig_type=std_logic lab=RR17}
+N 680 240 660 240 {lab=VGND}
+C {devices/lab_pin.sym} 660 240 0 0 {name=l413 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 820 240 0 0 {name=RREF_17
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 820 1530 820 1510 {lab=RR17}
-C {devices/lab_pin.sym} 820 1510 0 1 {name=l414 sig_type=std_logic lab=RR17}
-N 820 1590 820 1610 {lab=RR18}
-C {devices/lab_pin.sym} 820 1610 0 1 {name=l415 sig_type=std_logic lab=RR18}
-N 800 1560 780 1560 {lab=VGND}
-C {devices/lab_pin.sym} 780 1560 0 0 {name=l416 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 940 1560 0 0 {name=RREF_18
+N 820 210 820 190 {lab=RR17}
+C {devices/lab_pin.sym} 820 190 0 1 {name=l414 sig_type=std_logic lab=RR17}
+N 820 270 820 290 {lab=RR18}
+C {devices/lab_pin.sym} 820 290 0 1 {name=l415 sig_type=std_logic lab=RR18}
+N 800 240 780 240 {lab=VGND}
+C {devices/lab_pin.sym} 780 240 0 0 {name=l416 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 940 240 0 0 {name=RREF_18
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 940 1530 940 1510 {lab=RR18}
-C {devices/lab_pin.sym} 940 1510 0 1 {name=l417 sig_type=std_logic lab=RR18}
-N 940 1590 940 1610 {lab=RR19}
-C {devices/lab_pin.sym} 940 1610 0 1 {name=l418 sig_type=std_logic lab=RR19}
-N 920 1560 900 1560 {lab=VGND}
-C {devices/lab_pin.sym} 900 1560 0 0 {name=l419 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1060 1560 0 0 {name=RREF_19
+N 940 210 940 190 {lab=RR18}
+C {devices/lab_pin.sym} 940 190 0 1 {name=l417 sig_type=std_logic lab=RR18}
+N 940 270 940 290 {lab=RR19}
+C {devices/lab_pin.sym} 940 290 0 1 {name=l418 sig_type=std_logic lab=RR19}
+N 920 240 900 240 {lab=VGND}
+C {devices/lab_pin.sym} 900 240 0 0 {name=l419 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1060 240 0 0 {name=RREF_19
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1060 1530 1060 1510 {lab=RR19}
-C {devices/lab_pin.sym} 1060 1510 0 1 {name=l420 sig_type=std_logic lab=RR19}
-N 1060 1590 1060 1610 {lab=RR20}
-C {devices/lab_pin.sym} 1060 1610 0 1 {name=l421 sig_type=std_logic lab=RR20}
-N 1040 1560 1020 1560 {lab=VGND}
-C {devices/lab_pin.sym} 1020 1560 0 0 {name=l422 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1180 1560 0 0 {name=RREF_20
+N 1060 210 1060 190 {lab=RR19}
+C {devices/lab_pin.sym} 1060 190 0 1 {name=l420 sig_type=std_logic lab=RR19}
+N 1060 270 1060 290 {lab=RR20}
+C {devices/lab_pin.sym} 1060 290 0 1 {name=l421 sig_type=std_logic lab=RR20}
+N 1040 240 1020 240 {lab=VGND}
+C {devices/lab_pin.sym} 1020 240 0 0 {name=l422 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1180 240 0 0 {name=RREF_20
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1180 1530 1180 1510 {lab=RR20}
-C {devices/lab_pin.sym} 1180 1510 0 1 {name=l423 sig_type=std_logic lab=RR20}
-N 1180 1590 1180 1610 {lab=RR21}
-C {devices/lab_pin.sym} 1180 1610 0 1 {name=l424 sig_type=std_logic lab=RR21}
-N 1160 1560 1140 1560 {lab=VGND}
-C {devices/lab_pin.sym} 1140 1560 0 0 {name=l425 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1300 1560 0 0 {name=RREF_21
+N 1180 210 1180 190 {lab=RR20}
+C {devices/lab_pin.sym} 1180 190 0 1 {name=l423 sig_type=std_logic lab=RR20}
+N 1180 270 1180 290 {lab=RR21}
+C {devices/lab_pin.sym} 1180 290 0 1 {name=l424 sig_type=std_logic lab=RR21}
+N 1160 240 1140 240 {lab=VGND}
+C {devices/lab_pin.sym} 1140 240 0 0 {name=l425 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1300 240 0 0 {name=RREF_21
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1300 1530 1300 1510 {lab=RR21}
-C {devices/lab_pin.sym} 1300 1510 0 1 {name=l426 sig_type=std_logic lab=RR21}
-N 1300 1590 1300 1610 {lab=RR22}
-C {devices/lab_pin.sym} 1300 1610 0 1 {name=l427 sig_type=std_logic lab=RR22}
-N 1280 1560 1260 1560 {lab=VGND}
-C {devices/lab_pin.sym} 1260 1560 0 0 {name=l428 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1420 1560 0 0 {name=RREF_22
+N 1300 210 1300 190 {lab=RR21}
+C {devices/lab_pin.sym} 1300 190 0 1 {name=l426 sig_type=std_logic lab=RR21}
+N 1300 270 1300 290 {lab=RR22}
+C {devices/lab_pin.sym} 1300 290 0 1 {name=l427 sig_type=std_logic lab=RR22}
+N 1280 240 1260 240 {lab=VGND}
+C {devices/lab_pin.sym} 1260 240 0 0 {name=l428 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1420 240 0 0 {name=RREF_22
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1420 1530 1420 1510 {lab=RR22}
-C {devices/lab_pin.sym} 1420 1510 0 1 {name=l429 sig_type=std_logic lab=RR22}
-N 1420 1590 1420 1610 {lab=RR23}
-C {devices/lab_pin.sym} 1420 1610 0 1 {name=l430 sig_type=std_logic lab=RR23}
-N 1400 1560 1380 1560 {lab=VGND}
-C {devices/lab_pin.sym} 1380 1560 0 0 {name=l431 sig_type=std_logic lab=VGND}
-C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1540 1560 0 0 {name=RREF_23
+N 1420 210 1420 190 {lab=RR22}
+C {devices/lab_pin.sym} 1420 190 0 1 {name=l429 sig_type=std_logic lab=RR22}
+N 1420 270 1420 290 {lab=RR23}
+C {devices/lab_pin.sym} 1420 290 0 1 {name=l430 sig_type=std_logic lab=RR23}
+N 1400 240 1380 240 {lab=VGND}
+C {devices/lab_pin.sym} 1380 240 0 0 {name=l431 sig_type=std_logic lab=VGND}
+C {sky130_fd_pr/res_xhigh_po_0p35.sym} 1540 240 0 0 {name=RREF_23
 L=10
 model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
-N 1540 1530 1540 1510 {lab=RR23}
-C {devices/lab_pin.sym} 1540 1510 0 1 {name=l432 sig_type=std_logic lab=RR23}
-N 1540 1590 1540 1610 {lab=NB}
-C {devices/lab_pin.sym} 1540 1610 0 1 {name=l433 sig_type=std_logic lab=NB}
-N 1520 1560 1500 1560 {lab=VGND}
-C {devices/lab_pin.sym} 1500 1560 0 0 {name=l434 sig_type=std_logic lab=VGND}
+N 1540 210 1540 190 {lab=RR23}
+C {devices/lab_pin.sym} 1540 190 0 1 {name=l432 sig_type=std_logic lab=RR23}
+N 1540 270 1540 290 {lab=NB}
+C {devices/lab_pin.sym} 1540 290 0 1 {name=l433 sig_type=std_logic lab=NB}
+N 1520 240 1500 240 {lab=VGND}
+C {devices/lab_pin.sym} 1500 240 0 0 {name=l434 sig_type=std_logic lab=VGND}
 T {Miller capacitor split: CM (20 x 8) always; CMB (20 x 15) in parallel only at RANGE 0/1.
 RANGE[1] = 1 (RANGE 2/3): MNCM opens and CMB floats on OUT (no load); the OTA is about
-3x faster for the large electrodes of the wide settings.} 300 1700 0 0 0.35 0.35 {}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 340 1860 0 0 {name=CMB model=cap_mim_m3_1 W=20 L=15 MF=1 spiceprefix=X}
-N 340 1830 340 1810 {lab=CMB}
-C {devices/lab_pin.sym} 340 1810 0 1 {name=l1000 sig_type=std_logic lab=CMB}
-N 340 1890 340 1910 {lab=OUT}
-C {devices/lab_pin.sym} 340 1910 0 1 {name=l1001 sig_type=std_logic lab=OUT}
-C {sky130_fd_pr/nfet_01v8.sym} 520 1860 0 0 {name=MNCM
+3x faster for the large electrodes of the wide settings.} 2780 -460 0 0 0.35 0.35 {}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 2820 -300 0 0 {name=CMB model=cap_mim_m3_1 W=20 L=15 MF=1 spiceprefix=X}
+N 2820 -330 2820 -350 {lab=CMB}
+C {devices/lab_pin.sym} 2820 -350 0 1 {name=l1000 sig_type=std_logic lab=CMB}
+N 2820 -270 2820 -250 {lab=OUT}
+C {devices/lab_pin.sym} 2820 -250 0 1 {name=l1001 sig_type=std_logic lab=OUT}
+C {sky130_fd_pr/nfet_01v8.sym} 3000 -300 0 0 {name=MNCM
 W=0.84
 L=0.15
 nf=1
@@ -1757,19 +1757,19 @@ nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X}
-N 540 1830 540 1810 {lab=NZ}
-C {devices/lab_pin.sym} 540 1810 0 1 {name=l1002 sig_type=std_logic lab=NZ}
-N 540 1890 540 1910 {lab=CMB}
-C {devices/lab_pin.sym} 540 1910 0 1 {name=l1003 sig_type=std_logic lab=CMB}
-N 500 1860 480 1860 {lab=R1N}
-C {devices/lab_pin.sym} 480 1860 0 0 {name=l1004 sig_type=std_logic lab=R1N}
-N 540 1860 560 1860 {lab=VGND}
-C {devices/lab_pin.sym} 560 1860 0 1 {name=l1005 sig_type=std_logic lab=VGND}
+N 3020 -330 3020 -350 {lab=NZ}
+C {devices/lab_pin.sym} 3020 -350 0 1 {name=l1002 sig_type=std_logic lab=NZ}
+N 3020 -270 3020 -250 {lab=CMB}
+C {devices/lab_pin.sym} 3020 -250 0 1 {name=l1003 sig_type=std_logic lab=CMB}
+N 2980 -300 2960 -300 {lab=R1N}
+C {devices/lab_pin.sym} 2960 -300 0 0 {name=l1004 sig_type=std_logic lab=R1N}
+N 3020 -300 3040 -300 {lab=VGND}
+C {devices/lab_pin.sym} 3040 -300 0 1 {name=l1005 sig_type=std_logic lab=VGND}
 T {RANGE 2/3 boost (RANGE[1] = 1, R1N low): MS5 / MS7 connect the sources of MP5B / MP7B
 to VDPWR, adding half again to the input pair's tail and to the pull-up of OUT (about +2.7 uA).
 With electrodes above about 50 pF the OTA otherwise slews and settles too slowly in the 2 us
-of phi2 at 250 kHz (2nd harmonic -65 dBc after layout).} 300 2000 0 0 0.35 0.35 {}
-C {sky130_fd_pr/pfet_01v8.sym} 340 2200 0 0 {name=MP5B
+of phi2 at 250 kHz (2nd harmonic -65 dBc after layout).} 2780 -160 0 0 0.35 0.35 {}
+C {sky130_fd_pr/pfet_01v8.sym} 2820 40 0 0 {name=MP5B
 W=4
 L=1
 nf=1
@@ -1782,15 +1782,15 @@ nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X}
-N 360 2170 360 2150 {lab=P5S}
-C {devices/lab_pin.sym} 360 2150 0 1 {name=l2000 sig_type=std_logic lab=P5S}
-N 360 2230 360 2250 {lab=TAIL}
-C {devices/lab_pin.sym} 360 2250 0 1 {name=l2001 sig_type=std_logic lab=TAIL}
-N 320 2200 300 2200 {lab=PB}
-C {devices/lab_pin.sym} 300 2200 0 0 {name=l2002 sig_type=std_logic lab=PB}
-N 360 2200 380 2200 {lab=VDPWR}
-C {devices/lab_pin.sym} 380 2200 0 1 {name=l2003 sig_type=std_logic lab=VDPWR}
-C {sky130_fd_pr/pfet_01v8.sym} 600 2200 0 0 {name=MS5
+N 2840 10 2840 -10 {lab=P5S}
+C {devices/lab_pin.sym} 2840 -10 0 1 {name=l2000 sig_type=std_logic lab=P5S}
+N 2840 70 2840 90 {lab=TAIL}
+C {devices/lab_pin.sym} 2840 90 0 1 {name=l2001 sig_type=std_logic lab=TAIL}
+N 2800 40 2780 40 {lab=PB}
+C {devices/lab_pin.sym} 2780 40 0 0 {name=l2002 sig_type=std_logic lab=PB}
+N 2840 40 2860 40 {lab=VDPWR}
+C {devices/lab_pin.sym} 2860 40 0 1 {name=l2003 sig_type=std_logic lab=VDPWR}
+C {sky130_fd_pr/pfet_01v8.sym} 3080 40 0 0 {name=MS5
 W=1
 L=0.15
 nf=1
@@ -1803,15 +1803,15 @@ nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X}
-N 620 2170 620 2150 {lab=VDPWR}
-C {devices/lab_pin.sym} 620 2150 0 1 {name=l2004 sig_type=std_logic lab=VDPWR}
-N 620 2230 620 2250 {lab=P5S}
-C {devices/lab_pin.sym} 620 2250 0 1 {name=l2005 sig_type=std_logic lab=P5S}
-N 580 2200 560 2200 {lab=R1N}
-C {devices/lab_pin.sym} 560 2200 0 0 {name=l2006 sig_type=std_logic lab=R1N}
-N 620 2200 640 2200 {lab=VDPWR}
-C {devices/lab_pin.sym} 640 2200 0 1 {name=l2007 sig_type=std_logic lab=VDPWR}
-C {sky130_fd_pr/pfet_01v8.sym} 860 2200 0 0 {name=MP7B
+N 3100 10 3100 -10 {lab=VDPWR}
+C {devices/lab_pin.sym} 3100 -10 0 1 {name=l2004 sig_type=std_logic lab=VDPWR}
+N 3100 70 3100 90 {lab=P5S}
+C {devices/lab_pin.sym} 3100 90 0 1 {name=l2005 sig_type=std_logic lab=P5S}
+N 3060 40 3040 40 {lab=R1N}
+C {devices/lab_pin.sym} 3040 40 0 0 {name=l2006 sig_type=std_logic lab=R1N}
+N 3100 40 3120 40 {lab=VDPWR}
+C {devices/lab_pin.sym} 3120 40 0 1 {name=l2007 sig_type=std_logic lab=VDPWR}
+C {sky130_fd_pr/pfet_01v8.sym} 3340 40 0 0 {name=MP7B
 W=4
 L=1
 nf=1
@@ -1824,15 +1824,15 @@ nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X}
-N 880 2170 880 2150 {lab=P7S}
-C {devices/lab_pin.sym} 880 2150 0 1 {name=l2008 sig_type=std_logic lab=P7S}
-N 880 2230 880 2250 {lab=OUT}
-C {devices/lab_pin.sym} 880 2250 0 1 {name=l2009 sig_type=std_logic lab=OUT}
-N 840 2200 820 2200 {lab=PB}
-C {devices/lab_pin.sym} 820 2200 0 0 {name=l2010 sig_type=std_logic lab=PB}
-N 880 2200 900 2200 {lab=VDPWR}
-C {devices/lab_pin.sym} 900 2200 0 1 {name=l2011 sig_type=std_logic lab=VDPWR}
-C {sky130_fd_pr/pfet_01v8.sym} 1120 2200 0 0 {name=MS7
+N 3360 10 3360 -10 {lab=P7S}
+C {devices/lab_pin.sym} 3360 -10 0 1 {name=l2008 sig_type=std_logic lab=P7S}
+N 3360 70 3360 90 {lab=OUT}
+C {devices/lab_pin.sym} 3360 90 0 1 {name=l2009 sig_type=std_logic lab=OUT}
+N 3320 40 3300 40 {lab=PB}
+C {devices/lab_pin.sym} 3300 40 0 0 {name=l2010 sig_type=std_logic lab=PB}
+N 3360 40 3380 40 {lab=VDPWR}
+C {devices/lab_pin.sym} 3380 40 0 1 {name=l2011 sig_type=std_logic lab=VDPWR}
+C {sky130_fd_pr/pfet_01v8.sym} 3600 40 0 0 {name=MS7
 W=1
 L=0.15
 nf=1
@@ -1845,11 +1845,11 @@ nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X}
-N 1140 2170 1140 2150 {lab=VDPWR}
-C {devices/lab_pin.sym} 1140 2150 0 1 {name=l2012 sig_type=std_logic lab=VDPWR}
-N 1140 2230 1140 2250 {lab=P7S}
-C {devices/lab_pin.sym} 1140 2250 0 1 {name=l2013 sig_type=std_logic lab=P7S}
-N 1100 2200 1080 2200 {lab=R1N}
-C {devices/lab_pin.sym} 1080 2200 0 0 {name=l2014 sig_type=std_logic lab=R1N}
-N 1140 2200 1160 2200 {lab=VDPWR}
-C {devices/lab_pin.sym} 1160 2200 0 1 {name=l2015 sig_type=std_logic lab=VDPWR}
+N 3620 10 3620 -10 {lab=VDPWR}
+C {devices/lab_pin.sym} 3620 -10 0 1 {name=l2012 sig_type=std_logic lab=VDPWR}
+N 3620 70 3620 90 {lab=P7S}
+C {devices/lab_pin.sym} 3620 90 0 1 {name=l2013 sig_type=std_logic lab=P7S}
+N 3580 40 3560 40 {lab=R1N}
+C {devices/lab_pin.sym} 3560 40 0 0 {name=l2014 sig_type=std_logic lab=R1N}
+N 3620 40 3640 40 {lab=VDPWR}
+C {devices/lab_pin.sym} 3640 40 0 1 {name=l2015 sig_type=std_logic lab=VDPWR}
