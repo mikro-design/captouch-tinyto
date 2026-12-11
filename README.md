@@ -35,7 +35,7 @@ Tile: 1x2 (161 × 225.76 µm), 1.8 V `VDPWR` only, 1 analog pin.
 |------|----------|
 | `xschem/captouch_sdm.sch` | **Source of truth.** Modulator schematic: bias, VCM divider, OTA, comparator, switches, capacitor DACs, clock logic |
 | `xschem/tt_um_mikro_design_captouch.sch` | Top level with all TT pins, the modulator, and tie cells for unused outputs |
-| `mag/gen_layout.py` | Layout generator. Builds device cells, the core, the MIM capacitor bank and the full tile in magic |
+| `mag/gen_layout.py` | Layout generator. Builds the device cells, the modulator block and the full tile in magic |
 | `mag/*.mag` | Generated layout. Commit it, but edit the generator rather than the `.mag` files |
 | `sim/sweep.py` | ngspice sweeps: transfer function, RANGE settings, PVT corners, clock rate, enable/disable, Monte Carlo mismatch, readout |
 | `sim/noise.py` | Transient noise: device noise from an ngspice `.noise` analysis plus kT/C, injected into the transient; resolution of one reading |
@@ -89,23 +89,38 @@ LVS fails if they disagree, including on device sizes.
 
 Layout scheme:
 
-- **Core**: a bottom row of resistors and NMOS, a top row of PMOS with
-  the standard cells to its right (in two rows sharing a ground rail,
-  within the PMOS row's height), and a routing channel between them. Each device terminal
-  gets a via1 and a met2 stub into the channel, and each net owns one met3
-  track there. Bottom-row-only nets take the low tracks and top-row-only
-  nets the high ones, so stubs from the two rows can share x positions
-  without overlapping. Where a standard cell's stub would still hit one, a
-  fill cell shifts it. The generator refuses to write a layout in which two
-  stubs could touch.
-- **Capacitor bank** (MIM, met3/met4): columns of plates, right-aligned.
-  Grounded bottom plates merge on the right and run down to a met4 ground
-  bus. Top plates leave through a corridor on the left of each column and
-  rise to the core.
-- **Top level**: every net that leaves the core drops from its track
-  through a via3 onto a met4 line, either to the pins at the top edge or to
-  the capacitor bank below. The electrode runs down the right edge to
-  `ua[0]`.
+- **Block**: the whole modulator is one cell, about 120 × 124 µm, in the top
+  right corner of the tile under the pins. On its floor sit the bias and
+  `VCM`-divider resistor arrays, with CMB and CM above the bias resistor and
+  CINT beside them, over silicon of their own (their bottom plates are on
+  `OUT`, the integrator output). Above them: the NMOS row, the main routing
+  channel, the PMOS row, a standard-cell row, the digital routing channel and
+  a second standard-cell row.
+- **Routing**: every device terminal, resistor tap and pin gets a vertical
+  met2 stub to a met1 track of its net in one of the two channels. A net used
+  on both sides of the PMOS row has a track in each, joined by a met2
+  feedthrough. Two stubs may share an x position only if their vertical spans
+  do not overlap, and nets whose spans along a channel do not overlap share a
+  track. The comparator nets stay 3 µm (stubs) and four tracks (tracks) from
+  the switched-capacitor nodes. The generator refuses to write a layout in
+  which two stubs could touch. The electrode is the exception: from its track
+  it runs down the block's right edge on a 1 µm met4 strap (two cuts per
+  via), because resistance in series with the electrode slows the settling
+  at the top of the widest range (a 0.2 µm met2 stub there was about 34 Ω).
+- **Capacitors** (MIM, met3/met4): the other plates hang in columns from the
+  top of the block over the rows and channels. The rows use only li and met1
+  and the channels met1 and met2, so the grounded bottom plates (met3) shield
+  what is under them. Each top plate reaches its stub through a via stack in
+  the gap next to it; the grounded bottom plates run down the right edge of
+  their column on met4 to the NMOS row's ground rail.
+- **Top level**: met4 pin lines down to via stacks on the block's top edge;
+  the electrode leaves below the block's right end, straight down to `ua[0]`
+  on a 1 µm met4 line (about 52 Ω from `ua[0]` to the switches, extracted);
+  2 µm power straps (VGND on met4, VDPWR on met3) to the stripes on the left.
+- `make pex` extracts a flat copy of the tile: magic's hierarchical resistance
+  extraction cannot handle MIM cells over cells with wells. The flat copy also
+  gets the wire resistance inside the block, which the hierarchical extraction
+  used for the first layout left out (see `docs/info.md`).
 
 ## Rules the precheck enforces
 

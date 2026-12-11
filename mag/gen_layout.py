@@ -4,32 +4,37 @@
 
 Builds, in this directory:
   captouch_*.mag                     device cells (magic sky130 PCells, renamed)
-  captouch_sdm_core.mag              modulator core: PMOS row + two std-cell rows /
-                                     routing channel / resistor + NMOS row
-  captouch_sdm_caps.mag              MIM capacitor bank
-  tt_um_mikro_design_captouch.mag    TT 1x2 analog tile: pins, power stripes,
-                                     core, capacitor bank, tie-off row, routing
+  captouch_sdm_core.mag              the modulator: one block (about 120 x 121 um)
+                                     holding every device, capacitor and wire
+  tt_um_mikro_design_captouch.mag    TT 1x2 analog tile: pins, power stripes, the
+                                     block in the top right corner, tie-off row
 
 Netlist source of truth: ../xschem/captouch_sdm.sch (checked by `make lvs`).
 
-Routing scheme (correct by construction, then verified by DRC/LVS):
-  core: every device terminal gets a via1 and a vertical met2 stub into one
-  horizontal channel; every net owns one met3 track there. Two stubs may
-  share an x position only if their vertical spans do not overlap (nets of
-  the bottom row take the low tracks, PMOS-only nets the high ones); the
-  generator checks this and refuses to write a layout that violates it.
-  everything else: met4. Nets that leave the core drop from their track
-  through a via3 on a met4 line to the core edge: capacitor and electrode
-  nets (lowest tracks) downwards, pin nets (highest tracks) upwards, so the
-  two kinds of drop never overlap.
-  capacitor bank: columns of MIM plates, right-aligned. Bottom-plate
-  contacts (met4 strips on the right) of grounded plates are merged and run
-  down to a met4 ground bus; top plates leave on met4 through a corridor on
-  the left of each column and run up to the core.
-  VCM divider: in the silicon under the bank's middle column (the MIM cells
-  use met3 and up only; that column's bottom plates are all VGND and shield
-  the divider from the switched top plates). Its taps run up on met2 and
-  leave the bank top on met4 like the capacitor nets.
+Floorplan of the block, bottom to top:
+  floor: the VCM divider and RREF (xhigh_po arrays); CMB and CM above RREF and
+         CINT beside them, over silicon of their own (their bottom plates are
+         OUT)
+  NMOS row; main routing channel; PMOS row
+  std cells: row A over the PMOS row, the digital routing channel, row B
+  the pins arrive on met4 at via stacks along the top edge
+The other capacitors (bottom plates on VGND; CVT's on VDPWR, at the top of its
+column) hang in columns from the top over the rows and channels: the rows use
+only li and met1, the channels met1 and met2, the plates met3 and up. The
+grounded plates shield what is under them.
+
+Routing (correct by construction, then verified by DRC/LVS):
+  every device terminal, resistor tap, capacitor plate (through a via stack in
+  the gap next to it) and pin gets a vertical met2 stub to a met1 track of its
+  net in one of the two channels; nets used on both sides of the PMOS row have
+  a track in each channel and a met2 feedthrough between them. Two stubs may
+  share an x position only if their vertical spans do not overlap; nets whose
+  spans along a channel do not overlap share a track. The comparator nets keep
+  SEP_DX / SEP_TRACKS away from the switched-capacitor nodes. The generator
+  checks all of this and refuses to write a layout that violates it.
+  Bottom plates on VGND: met4 lines down the right edge of each column onto
+  the NMOS row's VGND rail. Power: both channels' VGND and VDPWR tracks join on
+  met4 at the block's left edge; straps run from there to the stripes.
 
 Usage: PDK_ROOT=... MAGIC=magic python3 gen_layout.py
 """
@@ -44,7 +49,6 @@ MAGIC = os.environ.get("MAGIC", "magic")
 PDK_ROOT = os.environ.get("PDK_ROOT", os.path.expanduser("~/.ciel"))
 PDK = os.environ.get("PDK", "sky130A")
 CORE = "captouch_sdm_core"
-CAPS = "captouch_sdm_caps"
 P = "captouch_"
 
 # ----------------------------------------------------------------------------
@@ -122,7 +126,6 @@ DIV = [
     ("RDIV", "0p69", 34.1, ["DT"] + [f"RD{i}" for i in range(1, 8)] + ["V6"]),
     ("RDIVL", "2p85", 30, ["V6", "RL1", "RL2", "RL3", "V12", "RL5", "V24", "V48", "VGND"]),
 ]
-DIV_COL = 1         # bank column the divider sits under
 # MIM plates: name, W, L, nx, ny, top (c0), bottom (c1)
 CAP = {
     "CC0": (10, 10, 1, 1, "CT0", "VGND"),
@@ -139,8 +142,6 @@ CAP = {
     "CVT": (10, 10, 1, 1, "VCM", "VDPWR"),
     "CVB": (20, 25, 1, 1, "VCM", "VGND"),
 }
-# capacitor bank columns, left to right, plates top to bottom
-CAP_COLS = [["CINT", "CM", "CMB", "CC1"], ["CC4", "CC3", "CVB"], ["CVT", "CC2", "CF2", "CC0", "CF0", "CF1"]]
 # std cells, left to right in the top row after the PMOS (taps and fills are
 # inserted automatically)
 STD = [
@@ -173,8 +174,6 @@ PIN_OF = {"EN": "ui_in[0]", "C0": "ui_in[1]", "C1": "ui_in[2]", "C2": "ui_in[3]"
           "C3": "ui_in[4]", "C4": "ui_in[5]", "G0": "ui_in[6]", "G1": "ui_in[7]",
           "R0": "uio_in[0]", "R1": "uio_in[1]", "CLK": "clk", "BIT": "uo_out[0]"}
 DIV_TAPS = ["DT", "V6", "V12", "V24", "V48"]
-CORE_PORTS = ["VDPWR", "VGND", "X"] + list(PIN_OF) + \
-    sorted({n for c in CAP.values() for n in c[4:6]} - {"VDPWR", "VGND"}) + DIV_TAPS
 
 # ----------------------------------------------------------------------------
 # Geometry helpers
@@ -431,29 +430,62 @@ def gen_devices():
 
 
 # ----------------------------------------------------------------------------
-# Phase B: core cell
+# Phase B: the modulator block (one cell holding every device, capacitor and wire)
 # ----------------------------------------------------------------------------
 TRACK_PITCH = 0.8
-STUB_W = 0.2
-GAP = 1.0           # between device extents in a row
+TRACK_W = 0.37      # met1 track: a via1 (0.26) with 0.055 enclosure
+STUB_W = 0.2        # met2 stub
+EXIT_W = 1.0        # met4 strap carrying the electrode out of the block
+EXIT_CUT = 0.3      # via cuts at +- this from the strap centre
+ELEC_W = 1.0        # met4 line from the block down to ua[0]
+GAP = 0.3           # between NMOS device extents (guard-ring p+ implants 0.41 um apart; MR_psdm.SP.1 0.38)
 GAP_P = 0.5         # between PMOS (one shared n-well; cell extents include the well margin)
 MIN_DX = 0.6        # min x distance between stubs of different devices
+SAME_DX = 0.4       # ... of the same group (std cells, capacitor stacks, resistor taps)
 # The comparator node CMPN (and CMP after it) switches inside phi2, at a time set by
-# the integrator state. A stub of it running next to a node that sits on S in phi2
+# the integrator state. A wire of it running next to a node that sits on S in phi2
 # couples a pattern-dependent charge into the integrator: 1.1 fF between CMPN and
 # FT0 (parallel met2 stubs 0.7 um apart over 20 um) bent the extracted transfer
 # curve by 6e-4 of full scale, a 2nd harmonic at -59 dBc in the sine test
 # (-114 dBc with that one coupling removed). Such pairs keep SEP_DX apart wherever
-# their stubs overlap in y; the stubs between them then shield.
+# their stubs overlap in y, and SEP_TRACKS track pitches apart wherever their
+# tracks overlap in x (widened by SEP_DX); the wires between them then shield.
 AGGRESSORS = {"CMPN", "CMP"}
 VICTIMS = {f"CT{i}" for i in range(5)} | {f"FT{i}" for i in range(3)} | {"S", "X"}
 SEP_DX = 3.0
+SEP_TRACKS = 4
+TRACK_SPACE = 1.1   # between the spans of two nets sharing a track (ends stick out 0.3)
 TAP_EVERY = 10.0    # um of std cells between tap cells
-STD_GAP = 2.0       # PMOS row to std cells (separate n-wells)
 STD_DX = 0.4        # min x distance between std-cell stubs of different nets (met2 pads)
-
-
+STD_LIFT = 0.6      # PMOS rail to the VPWR edge of the std rows above it
+STD_X0 = 40.0       # std rows start this far right of the block's left edge
 JOG = 0.45          # met1 jog for S/D terminals too close to the gate stub
+RES_GAP = 1.0       # between resistor arrays
+
+# device order in the rows, left to right: the OTA next to the OUT capacitors,
+# the electrode switches at the right end, next to the electrode exit
+NMOS_ORDER = ["MCHA1", "MCHB1", "MCHA2", "MCHB2", "MCHAM", "MCHBM", "MCHAO", "MCHBO",
+              "MN3", "MN4", "MN6", "MNZ", "MNCM", "MNOUT", "MCN",
+              "MNB0", "MNOFF", "MNB1", "MR0", "MR1", "MR2", "MR3", "MNSOFF"] + \
+    [f"MNC{i}" for i in range(5)] + [f"MNF{i}" for i in range(3)] + ["MXT", "MXD"]
+PMOS_ORDER = ["MP1", "MP2", "MP5", "MP5B", "MS5", "MP7", "MP7B", "MS7", "MCP",
+              "MPB0", "MPOFF", "MPEN", "MPDV"] + [f"MPC{i}" for i in range(5)] + \
+    [f"MPF{i}" for i in range(3)]
+assert sorted(NMOS_ORDER) == sorted(d[0] for d in NMOS)
+assert sorted(PMOS_ORDER) == sorted(d[0] for d in PMOS)
+
+# MIM capacitors. The OUT column (bottom plates on OUT) sits left of the core over
+# empty silicon: CINT on top, CMB and CM side by side under it. The other columns
+# sit over the core, top to bottom; their bottom plates are on VGND (CVT's, on
+# VDPWR, only at the top of a column) and shield the rows under them.
+OUT_CAPS = ("CINT", "CMB", "CM")
+LEFT_COLS = [["CVB", "CC2", "CF2"], ["CVT", "CC1", "CC0", "CF0", "CF1"]]  # from the left edge
+RIGHT_COLS = [["CC4", "CC3"]]                                        # over CINT
+CAP_VGAP = 3.2      # between plates in a column: straps and a via stack fit in it
+STRAP = 0.5         # met4 strap width
+STRAP_DY = 1.35     # top-plate strap above its plate; the stack sits on it
+STACK_PITCH = 0.6   # stacks in the gap left of a column
+CLEAR = 0.5         # a stack's met3 pad to a cell's met3, a column to the next gap
 
 
 def sd_x(tm, g):
@@ -473,322 +505,6 @@ def sd_access(t, tm, g, y, net, group):
     return (x, y, net, group)
 
 
-def build_core(cells, drops):
-    """drops: list of (net, x, 'up'|'down'): met4 lines from a track to the core edge."""
-    t = Tcl()
-    stubs = []      # (x, y_from, net, group)
-    inst = []       # (cellname, instname, orient, x, y)
-
-    # ---------------- bottom row: resistors, NMOS, std cells; VGND rail at y=0
-    xcur = 2.0
-    row_top = 0.0
-    for name, w, l, nodes in RES:
-        nx = len(nodes) - 1
-        assert nx % 2 == 0, f"{name}: odd segment count puts its far end at the bottom"
-        c = cells[resname(w, l, nx)]
-        g = c.guard
-        oy = -(g[1] + g[3]) / 2
-        ox = xcur - c.bbox[0]
-        inst.append((c.name, name, None, ox, oy))
-        straps = {}
-        for i in range(nx - 1):
-            end = "R2" if i % 2 == 0 else "R1"
-            a = shift(c.terms[f"{end}_{i}"], ox, oy)
-            b = shift(c.terms[f"{end}_{i + 1}"], ox, oy)
-            ym = (a[1] + a[3]) / 2
-            t.box("metal1", a[0], ym - 0.2, b[2], ym + 0.2)
-            straps[i + 1] = (a, b)
-        for k, net in RES_PORTS[name].items():
-            if k in (0, nx):
-                tm = shift(c.terms["R1_0" if k == 0 else f"R1_{nx - 1}"], ox, oy)
-                xc, yv = (tm[0] + tm[2]) / 2, tm[3] - 0.16
-            else:           # tap on the middle of a strap (top: even k, bottom: odd k)
-                a, b = straps[k]
-                xc, yv = (a[2] + b[0]) / 2, (a[1] + a[3]) / 2
-            t.via1(xc, yv)
-            stubs.append((xc, yv, net, name))
-        row_top = max(row_top, c.bbox[3] + oy)
-        xcur = ox + c.bbox[2] + GAP + 0.5
-
-    for name, w, l, d, g_, s_ in NMOS:
-        c = cells[devname("n", w, l)]
-        gd = c.guard
-        oy = -(gd[1] + gd[3]) / 2
-        ox = xcur - c.bbox[0]
-        inst.append((c.name, name, None, ox, oy))
-        for lab, net in (("D", d), ("S", s_)):
-            tm = shift(c.terms[lab], ox, oy)
-            stubs.append(sd_access(t, tm, shift(c.terms["G"], ox, oy), tm[3] - 0.16, net, name))
-        tm = shift(c.terms["G"], ox, oy)
-        xc, yc = (tm[0] + tm[2]) / 2, (tm[1] + tm[3]) / 2
-        t.via1(xc, yc, horiz=True)
-        stubs.append((xc, yc, g_, name))
-        row_top = max(row_top, c.bbox[3] + oy)
-        xcur = ox + c.bbox[2] + GAP
-
-    btm_right = xcur - GAP
-
-    # ---------------- channel tracks
-    top_nets = [n for d in PMOS for n in (d[3], d[4], d[5])] + \
-        [n for _, _, pins in STD for n in pins.values()] + ["VGND"]
-    nets = sorted({st[2] for st in stubs} | set(top_nets) | {d[0] for d in drops} | {"VDPWR"})
-    # bottom-row-only nets low, top-row-only nets high: stubs from the two rows
-    # can then share x positions without their vertical spans overlapping
-    nb = {}
-    for st in stubs:
-        nb[st[2]] = nb.get(st[2], 0) + 1
-    ntop = {}
-    for n in top_nets:
-        ntop[n] = ntop.get(n, 0) + 1
-    def rank(n):
-        b, p = nb.get(n, 0), ntop.get(n, 0)
-        return (p / (b + p) if b + p else 0.5, n)
-    # nets dropping down (capacitors, electrode) take the lowest tracks and nets
-    # going up (pins) the highest, so up and down met4 drops never overlap
-    down = {d[0] for d in drops if d[2] == "down"} - {"VGND", "VDPWR"}
-    up = {d[0] for d in drops if d[2] == "up"} - {"VGND", "VDPWR"} - down
-    mid = [n for n in nets if n not in down | up | {"VGND", "VDPWR"}]
-    order = ["VGND"] + sorted(down, key=rank) + sorted(mid, key=rank) + \
-        sorted(up, key=rank) + ["VDPWR"]
-    chan_lo = row_top + 1.5
-    track_y = {n: chan_lo + 0.5 + i * TRACK_PITCH for i, n in enumerate(order)}
-    chan_hi = chan_lo + 0.5 + (len(order) - 1) * TRACK_PITCH + 0.5
-
-    pmos_depth = max(((cells[devname("p", w, l)].guard[1] + cells[devname("p", w, l)].guard[3]) / 2
-                      - cells[devname("p", w, l)].bbox[1]) for _, w, l, *_ in PMOS)
-    y_prail = chan_hi + 1.5 + pmos_depth
-
-    # ---------------- top row (PMOS): stub x's avoid all bottom-row stubs
-    def ivl(x, y, net):
-        ty = track_y[net]
-        return (min(y, ty) - 0.25, max(y, ty) + 0.25)
-
-    placed = [(st[0], ivl(st[0], st[1], st[2]), st[2]) for st in stubs]
-
-    def min_dx(n1, n2):
-        apart = (n1 in AGGRESSORS and n2 in VICTIMS) or (n2 in AGGRESSORS and n1 in VICTIMS)
-        return SEP_DX if apart else MIN_DX
-
-    top_placed = []     # top-row stubs so far: only the comparator spacing is checked among them
-
-    def clear(cands):
-        for x, y, net in cands:
-            a = ivl(x, y, net)
-            for bx, b, bnet in placed:
-                if abs(x - bx) < min_dx(net, bnet) and a[0] < b[1] and b[0] < a[1]:
-                    return False
-            for bx, b, bnet in top_placed:
-                if min_dx(net, bnet) == SEP_DX and abs(x - bx) < SEP_DX and a[0] < b[1] and b[0] < a[1]:
-                    return False
-        return True
-
-    xcur = 2.0
-    top_stubs = []
-    for name, w, l, d, g_, s_ in PMOS:
-        c = cells[devname("p", w, l)]
-        gd = c.guard
-        oy = y_prail - (gd[1] + gd[3]) / 2
-        ox = xcur - c.bbox[0]
-        gterm = c.terms["G"]
-        rel = [(sd_x(c.terms["D"], gterm), c.terms["D"][1] + 0.16, d),
-               (sd_x(c.terms["S"], gterm), c.terms["S"][1] + 0.16, s_),
-               ((gterm[0] + gterm[2]) / 2, (gterm[1] + gterm[3]) / 2, g_)]
-        while not clear([(ox + rx, oy + ry, n) for rx, ry, n in rel]):
-            ox += 0.05
-        inst.append((c.name, name, None, ox, oy))
-        for lab, net in (("D", d), ("S", s_)):
-            tm = shift(c.terms[lab], ox, oy)
-            top_stubs.append(sd_access(t, tm, shift(c.terms["G"], ox, oy), tm[1] + 0.16, net, name))
-        tm = shift(c.terms["G"], ox, oy)
-        xc, yc = (tm[0] + tm[2]) / 2, (tm[1] + tm[3]) / 2
-        t.via1(xc, yc, horiz=True)
-        top_stubs.append((xc, yc, g_, name))
-        top_placed.extend((st[0], ivl(st[0], st[1], st[2]), st[2]) for st in top_stubs[-3:])
-        xcur = ox + c.bbox[2] + GAP_P
-    nw = [shift(cells[i[0]].bbox, i[3], i[4]) for i in inst if i[1] in {p[0] for p in PMOS}]
-    t.box("nwell", min(b[0] for b in nw), min(b[1] for b in nw),
-          max(b[2] for b in nw), max(b[3] for b in nw))
-
-    # ---------------- right of the PMOS: std cells in two rows. Row 1 hangs from
-    # the VDPWR rail (its VPWR rail); row 2 is flipped under it, sharing row 1's
-    # VGND rail, with its own VPWR rail 2.72 um lower, strapped to the VDPWR track.
-    # (The PMOS row is 10 um deep, so both rows fit in its height.) Each cell goes
-    # to the row that ends further left; taps every TAP_EVERY um in each row; a
-    # fill cell is inserted wherever a cell's stubs would hit another stub (row 1's
-    # stubs pass down over row 2 on met2).
-    x_std = s(xcur + STD_GAP)       # on grid, so cell-relative pin points stay on grid
-    y0 = s(y_prail - 2.72)          # the shared VGND rail
-    rows = [dict(x=x_std, since=TAP_EVERY, ntap=0, sign=1, orient=None, rail=("VGND", y0)),
-            dict(x=x_std, since=TAP_EVERY, ntap=0, sign=-1, orient="v", rail=("VDPWR", s(y0 - 2.72)))]
-    std_placed = []
-    count = {"tap": 0, "fill": 0}
-    acc = {}
-
-    def clear_std(cands):
-        if not clear(cands):
-            return False
-        for x, y, net in cands:
-            a = ivl(x, y, net)
-            for bx, b, bnet in std_placed:
-                # same-net stubs too: two met2 lines 0.3 um apart violate spacing
-                # whatever their net, unless they coincide
-                if abs(x - bx) < STD_DX and not (bnet == net and abs(x - bx) < 1e-6) \
-                        and a[0] < b[1] and b[0] < a[1]:
-                    return False
-        return True
-
-    def put(r, cell, name):
-        inst.append((f"sky130_fd_sc_hd__{cell}", name, r["orient"], r["x"], y0))
-
-    def fill(r):
-        put(r, "fill_1", f"xfill{count['fill']}")
-        count["fill"] += 1
-        r["x"] += 0.46
-        r["since"] += 0.46
-
-    def tap(r, rail_stub):
-        net, yr = r["rail"]
-        while rail_stub and not clear_std([(r["x"] + 0.23, yr, net)]):
-            fill(r)
-        put(r, "tapvpwrvgnd_1", f"xtap{count['tap']}")
-        if rail_stub:       # the row's own rail down to its track
-            x = r["x"] + 0.23
-            t.via1(x, yr)
-            top_stubs.append((x, yr, net, "std"))
-            std_placed.append((x, ivl(x, yr, net), net))
-        count["tap"] += 1
-        r["ntap"] += 1
-        r["x"] += 0.46
-        r["since"] = 0.0
-
-    for name, cell, pins in STD:
-        if cell not in acc:
-            acc[cell] = std_access(cell)
-        width, pts = acc[cell]
-        r = min(rows, key=lambda r: r["x"])
-
-        def cand():
-            return [(r["x"] + pts[p][0], y0 + r["sign"] * pts[p][1], n) for p, n in pins.items()]
-        while True:
-            if r["since"] + width > TAP_EVERY:
-                tap(r, r["ntap"] == 0)
-            if clear_std(cand()):
-                break
-            fill(r)
-        put(r, cell, name)
-        for pin, net in pins.items():
-            px, py, mc = pts[pin]
-            x, y = r["x"] + px, y0 + r["sign"] * py
-            if mc:
-                t.mcon(x, y)
-            t.via1(x, y)
-            top_stubs.append((x, y, net, "std"))
-            top_placed.append((x, ivl(x, y, net), net))
-            std_placed.append((x, ivl(x, y, net), net))
-        r["x"] += width
-        r["since"] += width
-    for r in rows:
-        tap(r, False)
-    top_right = max(r["x"] for r in rows)
-    stubs += top_stubs
-
-    # ---------------- rails and rail-to-track straps
-    gh = cells[devname("n", 2, 2)].guard
-    hh = (gh[3] - gh[1]) / 2
-    t.box("metal1", 0.3, -hh, btm_right, hh)                 # VGND (NMOS bulk)
-    gp = max((cells[devname("p", w, l)].guard for _, w, l, *_ in PMOS), key=lambda g: g[3] - g[1])
-    hp = (gp[3] - gp[1]) / 2
-    t.box("metal1", 0.3, y_prail - hp, top_right, y_prail + hp)   # VDPWR
-    t.via1(0.7, 0.0)
-    stubs.append((0.7, 0.0, "VGND", "rail"))
-    t.via1(1.3, y_prail)
-    stubs.append((1.3, y_prail, "VDPWR", "rail"))
-
-    # ---------------- sanity: stubs that are close in x must not overlap in y
-    xs = sorted(stubs)
-    for i, a in enumerate(xs):
-        for b in xs[i + 1:]:
-            if b[0] - a[0] >= MIN_DX:
-                break
-            if a[2] == b[2]:
-                continue
-            lim = MIN_DX if a[3] != b[3] else 0.4
-            ia, ib = ivl(a[0], a[1], a[2]), ivl(b[0], b[1], b[2])
-            if b[0] - a[0] < lim - 1e-6 and ia[0] < ib[1] and ib[0] < ia[1]:
-                sys.exit(f"stub conflict: {a} vs {b}")
-    for i, a in enumerate(xs):
-        for b in xs[i + 1:]:
-            if b[0] - a[0] >= SEP_DX:
-                break
-            ia, ib = ivl(a[0], a[1], a[2]), ivl(b[0], b[1], b[2])
-            if min_dx(a[2], b[2]) == SEP_DX and ia[0] < ib[1] and ib[0] < ia[1]:
-                sys.exit(f"comparator stub next to a switched-capacitor stub: {a} vs {b}")
-
-    # ---------------- stubs, vias and tracks
-    span = {}
-    for x, y, net, _ in stubs:
-        ty = track_y[net]
-        t.box("metal2", x - STUB_W / 2, min(y, ty), x + STUB_W / 2, max(y, ty))
-        t.via2(x, ty)
-        lo, hi = span.get(net, (x, x))
-        span[net] = (min(lo, x), max(hi, x))
-    # ---------------- met4 drops to the core edge
-    core_lo = min(-hh - 1.0, min(i[4] + cells[i[0]].bbox[1] for i in inst if i[0] in cells) - 0.5)
-    core_hi = y_prail + hp + 1.0
-
-    def dspan(d):
-        ty = track_y[d[0]]
-        return (core_lo, ty + 0.3) if d[2] == "down" else (ty - 0.3, core_hi)
-    for i, a in enumerate(drops):
-        for b in drops[i + 1:]:
-            if a[0] != b[0] and abs(a[1] - b[1]) < 0.7 - 1e-6:
-                sa, sb = dspan(a), dspan(b)
-                if sa[0] < sb[1] and sb[0] < sa[1]:
-                    sys.exit(f"met4 drops collide: {a} {b}")
-    for net, x, way in drops:
-        ty = track_y[net]
-        t.via3(x, ty)
-        if way == "down":
-            t.box("metal4", x - 0.2, core_lo, x + 0.2, ty)
-        else:
-            t.box("metal4", x - 0.2, ty, x + 0.2, core_hi)
-        lo, hi = span.get(net, (x, x))
-        span[net] = (min(lo, x), max(hi, x))
-    for net, (lo, hi) in span.items():
-        ty = track_y[net]
-        t.box("metal3", lo - 0.3, ty - 0.2, hi + 0.3, ty + 0.2)
-
-    # ---------------- port labels on the tracks
-    for net in CORE_PORTS:
-        lo, hi = span[net]
-        ty = track_y[net]
-        t.raw(f"box {s(lo - 0.25)}um {s(ty - 0.15)}um {s(lo + 0.25)}um {s(ty + 0.15)}um")
-        t.raw(f"label {net} FreeSans 0.2u -metal3")
-        t.raw("port make")
-        t.raw(f"port use {'ground' if net == 'VGND' else 'power' if net == 'VDPWR' else 'signal'}")
-        t.raw(f"port class {'output' if net == 'BIT' else 'input' if net in PIN_OF else 'bidirectional'}")
-
-    tcl = [f"load {CORE} -silent", "snap internal"]
-    for cell, name, orient, x, y in inst:
-        o = f" {orient}" if orient else ""
-        tcl.append(f"getcell {cell}{o} child 0 0 parent {s(x)}um {s(y)}um")
-        tcl.append(f"identify {name}")
-    tcl.append(t.flush())
-    tcl += ["select clear", f"save {CORE}"]
-    run_magic("\n".join(tcl), "core")
-    return {"track_y": track_y, "span": span, "lo": core_lo, "hi": core_hi,
-            "width": max(btm_right, top_right), "rows": (btm_right, top_right)}
-
-
-# ----------------------------------------------------------------------------
-# Phase C: capacitor bank
-# ----------------------------------------------------------------------------
-CAP_VGAP = 2.2      # between plates in a column (room for the met4 straps)
-CORRIDOR = 2.0      # per top-plate riser in a column's left corridor (wide: less coupling)
-COL_GAP = 1.5
-STRAP = 0.5         # met4 strap width; straps sit 0.3 um outside the cell
-
-
 def plate_geom(c):
     """Top-plate regions (mimcapcontact) and bottom-plate strips (met4 C2) of a MIM cell."""
     tops = c.rects.get("mimcapcontact", [])
@@ -797,10 +513,6 @@ def plate_geom(c):
     strips = [r for r in m4 if any(r[0] <= x <= r[2] and r[1] <= y <= r[3]
                                    for k, (x, y) in lab.items() if k.startswith("C2"))]
     return tops, strips
-
-
-DIV_CLEAR = 0.9     # divider riser to any other met4 riser at the bank top
-DIV_W2 = 0.3        # met2 width of the divider's tap lines
 
 
 def div_chain(c, ox, oy, nodes):
@@ -821,158 +533,661 @@ def div_chain(c, ox, oy, nodes):
     return straps, pos
 
 
-def build_div(t, inst, cells, x0, xr, top_y, taken):
-    """VCM divider under the bank column spanning x0..xr. Both arrays sit
-    bottom-aligned (guard strips joined in met1), the upper chain on the left.
-    Every tap (and VGND) runs up on met2 to a via stack above the column's top
-    strap and leaves the bank top on met4. Returns [(net, x)] of those risers."""
-    (nu, wu, lu, nodes_u), (nl, wl, ll, nodes_l) = DIV
-    cu = cells[resname(wu, lu, len(nodes_u) - 1)]
-    cl = cells[resname(wl, ll, len(nodes_l) - 1)]
-    yg = top_y - 1.5 - max(c.bbox[3] - c.guard[1] for c in (cu, cl))   # guard strip bottom
-    oyu, oyl = yg - cu.guard[1], yg - cl.guard[1]
-    taps = DIV_TAPS + ["VGND"]
-    for k in range(200):
-        oxl = xr - 0.5 - 0.05 * k - cl.bbox[2]
-        oxu = oxl + cl.bbox[0] - GAP - cu.bbox[2]
-        su, pu = div_chain(cu, oxu, oyu, nodes_u)
-        sl, pl = div_chain(cl, oxl, oyl, nodes_l)
-        node = {n: pu[i] for i, n in enumerate(nodes_u) if i in pu}
-        node.update({n: pl[i] for i, n in enumerate(nodes_l) if i in pl})   # V6: the lower chain's end
-        xs = [node[n][0] for n in taps]
-        if all(abs(x - y) >= DIV_CLEAR for x in xs for y in taken):
-            break
-    else:
-        sys.exit("no divider position clears the bank risers")
-    if oxu + cu.bbox[0] < x0 + 0.5:
-        sys.exit("divider wider than its bank column")
-    inst.append((cu.name, nu, oxu, oyu))
-    inst.append((cl.name, nl, oxl, oyl))
-    for r in su + sl:
-        t.box("metal1", *r)
-    # guard strips (VGND) joined across the gap
-    gu, gl = shift(cu.guard, oxu, oyu), shift(cl.guard, oxl, oyl)
-    t.box("metal1", gu[2] - 0.2, gl[1], gl[0] + 0.2, gl[3])
-    # V6: the upper chain's end jogs over to the lower chain's end on met2
-    (xa, ya), (xb, yb) = pu[len(nodes_u) - 1], pl[0]
-    t.via1(xa, ya)
-    t.box("metal2", min(xa, xb) - DIV_W2 / 2, ya - DIV_W2 / 2, max(xa, xb) + DIV_W2 / 2, ya + DIV_W2 / 2)
-    # VGND: the lower chain's end also ties to the guard strip below it
-    xg, _ = node["VGND"]
-    t.via1(xg, (gl[1] + gl[3]) / 2, horiz=True)
-    ylo = {"VGND": (gl[1] + gl[3]) / 2, "V6": min(ya, yb)}
-    out = []
-    yv2, yv3 = top_y + 0.2, top_y + 0.8
-    for n in taps:
-        x, y = node[n]
-        t.via1(x, y)
-        t.box("metal2", x - DIV_W2 / 2, min(y, ylo.get(n, y)), x + DIV_W2 / 2, yv2)
-        t.via2(x, yv2)
-        t.box("metal3", x - 0.2, yv2, x + 0.2, yv3)
-        t.via3(x, yv3)
-        t.box("metal4", x - 0.2, yv3, x + 0.2, top_y + 1.0)
-        out.append((n, x))
-    return out
+
+def mim(cells, name):
+    w, l, nx, ny, _, _ = CAP[name]
+    return cells[capname(w, l, nx, ny)]
 
 
-def build_caps(cells):
-    """MIM bank. Returns riser x positions per net (bank coords), top y and width."""
-    t = Tcl()
-    inst = []
-    tops_out = []       # (net, x): met4 risers ending at the bank top
-    cols = []
-    height = 0.0
-    for col in CAP_COLS:
-        cs = [cells[capname(*CAP[n][:4])] for n in col]
-        width = max(c.bbox[2] - c.bbox[0] for c in cs)
-        hcol = sum(c.bbox[3] - c.bbox[1] for c in cs) + (CAP_VGAP + 1.0) * len(col)
-        height = max(height, hcol)
-        cols.append((col, cs, width))
-    top_y = height + 2.0
-    x0 = 0.0
-    col_geo = []
-    for col, cs, width in cols:
-        ncorr = len(col) - 1
-        xr = x0 + ncorr * CORRIDOR + 0.6 + width
-        col_geo.append((x0, xr))
-        y = top_y - 1.0
-        prev = None             # (net, y_low of its right strip)
-        for k, (name, c) in enumerate(zip(col, cs)):
-            w, l, nx, ny, topn, botn = CAP[name]
-            ox = xr - c.bbox[2]
-            oy = y - c.bbox[3]
-            inst.append((c.name, name, ox, oy))
-            plates, strips = plate_geom(c)
-            plates = [shift(r, ox, oy) for r in plates]
-            strips = [shift(r, ox, oy) for r in strips]
-            btop, bbot = oy + c.bbox[3], oy + c.bbox[1]
-            # top plates: a tab from each plate's top edge up to a strap above the cell
-            ys = btop + 0.3
-            xs = []
-            for r in plates:
-                if r[3] < max(p[3] for p in plates) - 1e-6:
-                    continue            # lower row of an array: joined inside the cell
-                xm = (r[0] + r[2]) / 2
-                t.box("metal4", xm - 0.3, r[3], xm + 0.3, ys + STRAP)
-                xs.append(xm)
-            t.box("metal4", min(xs) - 0.3, ys, max(xs) + 0.3, ys + STRAP)
-            # bottom plates: join all strips with a strap below the cell
-            rs = max(strips, key=lambda r: r[2])        # rightmost strip
-            if len(strips) > 1:
-                yb = bbot - 0.3
-                for r in strips:
-                    t.box("metal4", r[0], yb - STRAP, r[2], r[1])
-                t.box("metal4", min(r[0] for r in strips), yb - STRAP, rs[2], yb)
-                strip_lo = yb - STRAP
-            else:
-                strip_lo = rs[1]
-            # top-plate net out to the bank top
-            if k == 0:
-                xt = min(xs)
-                t.box("metal4", xt - 0.3, ys, xt + 0.3, top_y + 1.0)
-            else:
-                xt = x0 + 0.3 + (ncorr - k) * CORRIDOR     # upper plates use inner lanes
-                t.box("metal4", xt - 0.2, ys, min(xs), ys + STRAP)
-                t.box("metal4", xt - 0.2, ys, xt + 0.2, top_y + 1.0)
-            tops_out.append((topn, xt))
-            # bottom-plate net: merge with the plate above (same net), or go up
-            line = (rs[2] - 0.5, rs[2])
-            if prev and prev[0] == botn:
-                t.box("metal4", line[0], rs[3], line[1], prev[1])
-            elif k == 0 and botn != "VGND":
-                t.box("metal4", line[0], rs[3], line[1], top_y + 1.0)
-                tops_out.append((botn, (line[0] + line[1]) / 2))
-            elif botn != "VGND":
-                sys.exit(f"{name}: cannot route bottom plate {botn}")
-            prev = (botn, strip_lo)
-            y = bbot - CAP_VGAP - 1.0
-        if prev[0] == "VGND":
-            t.box("metal4", xr - 0.5, 0.0, xr, prev[1])
+def stack(t, x, y):
+    """met4 down to met2; the met2 stub continues from here."""
+    t.via3(x, y)
+    t.via2(x, y)
+    t.centred("metal3", x, y, 0.5, 0.5)       # met3.6: 0.24 um2
+
+
+def put_plate(t, inst, c, name, xr, ytop):
+    """MIM cell with its right edge at xr and its top at ytop: top-plate tabs up
+    to the strap line above the cell, bottom-plate strips joined below it."""
+    ox, oy = xr - c.bbox[2], ytop - c.bbox[3]
+    inst.append((c.name, name, None, ox, oy))
+    plates, strips = plate_geom(c)
+    plates = [shift(r, ox, oy) for r in plates]
+    strips = [shift(r, ox, oy) for r in strips]
+    bbot = oy + c.bbox[1]
+    ys = ytop + STRAP_DY
+    xs = []
+    for r in plates:
+        if r[3] < max(p[3] for p in plates) - 1e-6:
+            continue        # lower row of an array: joined inside the cell
+        xm = (r[0] + r[2]) / 2
+        t.box("metal4", xm - 0.3, r[3], xm + 0.3, ys + STRAP)
+        xs.append(xm)
+    rs = max(strips, key=lambda r: r[2])
+    strip_lo = rs[1]
+    if len(strips) > 1:
+        yb = bbot - 0.3
+        for r in strips:
+            t.box("metal4", r[0], yb - STRAP, r[2], r[1])
+        t.box("metal4", min(r[0] for r in strips), yb - STRAP, rs[2], yb)
+        strip_lo = yb - STRAP
+    return {"xs": xs, "ys": ys, "rs": rs, "strip_lo": strip_lo, "btop": ytop,
+            "bbot": bbot, "left": ox + c.bbox[0]}
+
+
+def top_strap(t, p, xst):
+    """Strap from the plate's tabs to a via stack at xst; returns the stack's y."""
+    xs = p["xs"] + [xst]
+    t.box("metal4", min(xs) - 0.3, p["ys"], max(xs) + 0.3, p["ys"] + STRAP)
+    y = p["ys"] + STRAP / 2
+    stack(t, xst, y)
+    return y
+
+
+def gnd_column(t, inst, cells, col, x, plate_top, fixed):
+    """A column of plates hanging from plate_top, their stacks in the gap that
+    starts at x. Returns its right edge (the met4 VGND line) and the lowest y of
+    that line."""
+    cs = [mim(cells, n) for n in col]
+    xst = [x + 0.2 + i * STACK_PITCH for i in range(len(col))]
+    xr = xst[-1] + 0.2 + CLEAR + max(c.bbox[2] - c.bbox[0] for c in cs)
+    y = plate_top
+    prev = None
+    for k, (name, c) in enumerate(zip(col, cs)):
+        topn, botn = CAP[name][4:6]
+        p = put_plate(t, inst, c, name, xr, y)
+        fixed.append((xst[k], top_strap(t, p, xst[k]), topn))
+        rs = p["rs"]
+        if botn == "VGND":
+            if prev and prev[0] == "VGND":
+                t.box("metal4", xr - 0.5, rs[3], xr, prev[1])
+        elif k == 0:        # up to a stack above the cell, on the right
+            xv, yv = (rs[0] + rs[2]) / 2, p["ys"] + STRAP / 2
+            t.box("metal4", rs[0], rs[3], rs[2], yv + 0.25)
+            stack(t, xv, yv)
+            fixed.append((xv, yv, botn))
         else:
-            sys.exit(f"column {col}: lowest plate must be grounded")
-        x0 = xr + COL_GAP
-    width = x0 - COL_GAP
-    tops_out += build_div(t, inst, cells, *col_geo[DIV_COL], top_y, [x for _, x in tops_out])
-    # ground bus along the bottom
-    t.box("metal4", 0.0, -0.6, width, 0.6)
-    t.raw("box 0um -0.6um 1um 0.6um")
-    t.raw("label VGND FreeSans 0.2u -metal4")
-    t.raw("port make")
-    risers = {}
-    for net, x in tops_out:
-        if net != "VGND":       # the ground bus carries the bank's VGND port
-            t.raw(f"box {s(x - 0.2)}um {s(top_y + 0.6)}um {s(x + 0.2)}um {s(top_y + 1.0)}um")
-            t.raw(f"label {net} FreeSans 0.2u -metal4")
-            t.raw("port make")
-        risers.setdefault(net, []).append(x)
-    tcl = [f"load {CAPS} -silent", "snap internal"]
-    for cell, name, x, y in inst:
-        tcl.append(f"getcell {cell} child 0 0 parent {s(x)}um {s(y)}um")
+            sys.exit(f"{name}: bottom plate on {botn} below the top of its column")
+        prev = (botn, p["strip_lo"])
+        y = p["bbot"] - CAP_VGAP
+    if prev[0] != "VGND":
+        sys.exit(f"column {col}: lowest plate must be grounded")
+    return xr, prev[1]
+
+
+def col_height(cells, col):
+    cs = [mim(cells, n) for n in col]
+    return sum(c.bbox[3] - c.bbox[1] for c in cs) + CAP_VGAP * (len(cs) - 1)
+
+
+def out_caps(t, inst, cells, rref, fixed):
+    """CMB and CM above RREF, CINT right of them on the block's floor: their
+    bottom plates (OUT) sit over silicon of their own. Returns CINT's extent."""
+    ci, cb, cm = (mim(cells, n) for n in OUT_CAPS)
+    xl = rref[0]
+    xr = xl + cb.bbox[2] - cb.bbox[0]
+    pb = put_plate(t, inst, cb, "CMB", xr, rref[3] + 0.8 + cb.bbox[3] - cb.bbox[1])
+    pm = put_plate(t, inst, cm, "CM", xr, pb["bbot"] + cb.bbox[3] - cb.bbox[1] + CAP_VGAP + cm.bbox[3] - cm.bbox[1])
+    fixed.append((xl + 1.0, top_strap(t, pb, xl + 1.0), CAP["CMB"][4]))
+    fixed.append((xl + 1.7, top_strap(t, pm, xl + 1.7), CAP["CM"][4]))
+    # bottom plates: CMB's strip up to CM's, CM's up to a stack above CM
+    t.box("metal4", xr - 0.5, pb["rs"][3], xr, pm["rs"][1])
+    yv = pm["ys"] + STRAP / 2
+    t.box("metal4", pm["rs"][0], pm["rs"][3], pm["rs"][2], yv + 0.25)
+    stack(t, xr - 0.25, yv)
+    fixed.append((xr - 0.25, yv, "OUT"))
+    # CINT
+    x0 = xr + 1.5
+    pc = put_plate(t, inst, ci, "CINT", x0 + ci.bbox[2] - ci.bbox[0], 0.9 + ci.bbox[3] - ci.bbox[1])
+    xs_ = sorted(pc["xs"])
+    xS = s((xs_[0] + xs_[-1]) / 2)
+    fixed.append((xS, top_strap(t, pc, xS), CAP["CINT"][4]))
+    rs = pc["rs"]
+    yv = pc["ys"] + STRAP / 2
+    t.box("metal4", rs[0], rs[3], rs[2], yv + 0.25)
+    stack(t, (rs[0] + rs[2]) / 2, yv)
+    fixed.append(((rs[0] + rs[2]) / 2, yv, "OUT"))
+    assert {CAP[n][5] for n in OUT_CAPS} == {"OUT"}
+    return (pc["left"], pc["bbot"], rs[2], pc["btop"])
+
+
+def res_layout(cells, x0, yg):
+    """VCM divider (upper chain, lower chain) and RREF from x0 right, guard strips'
+    bottom at yg. Returns instances, met1 straps, stubs [(x, y, net)], extra via1s
+    [(x, y, horiz)], met2 jogs, the arrays' extents and the right edge."""
+    arrays = [DIV[0], DIV[1], RES[0]]
+    cs = [cells[resname(w, l, len(n) - 1)] for _, w, l, n in arrays]
+    inst, straps, node, ext = [], [], [], []
+    x = x0
+    for (name, w, l, nodes), c, gap in zip(arrays, cs, (RES_GAP, 5.5, RES_GAP)):
+        ox, oy = x - c.bbox[0], yg - c.guard[1]
+        inst.append((c.name, name, None, ox, oy))
+        st, pos = div_chain(c, ox, oy, nodes)
+        straps += st
+        node.append({nodes[k]: xy for k, xy in pos.items()})
+        ext.append(shift(c.bbox, ox, oy))
+        x = ox + c.bbox[2] + gap
+    gs = [shift(c.guard, i[3], i[4]) for c, i in zip(cs, inst)]
+    for a, b in zip(gs, gs[1:]):            # guard strips (VGND) joined across the gaps
+        straps.append((a[2] - 0.2, b[1], b[0] + 0.2, b[3]))
+    nu, nl, nr = node
+    stubs, vias, jogs = [], [], []
+    # V6: the upper chain's end jogs over to the lower chain's end on met2
+    (xa, ya), (xb, yb) = nu["V6"], nl["V6"]
+    vias.append((xa, ya, False))
+    jogs.append((min(xa, xb) - 0.15, ya - 0.15, max(xa, xb) + 0.15, ya + 0.15))
+    for n, (xn, yn) in list(nu.items()) + list(nl.items()) + list(nr.items()):
+        if n not in DIV_TAPS + ["VGND"] + list(RES_PORTS["RREF"].values()):
+            continue
+        if n == "V6" and (xn, yn) == (xa, ya):
+            continue
+        y0 = yn
+        if n == "V6":
+            y0 = min(ya, yb)
+        if n == "VGND":     # the lower chain's end also ties to the guard strip below it
+            y0 = (gs[1][1] + gs[1][3]) / 2
+            vias.append((xn, y0, True))
+        vias.append((xn, yn, False))
+        if n in RES_PORTS["RREF"].values():
+            # RREF's ends leave on met2 above it, sideways out from under CMB and CM
+            # (which sit above RREF with their bottom plates on OUT)
+            rr = ext[2]
+            xt = rr[0] - 1.5 if xn < (rr[0] + rr[2]) / 2 else \
+                rr[0] + mim(cells, "CMB").bbox[2] - mim(cells, "CMB").bbox[0] + 0.75
+            yj = rr[3] + 0.3
+            jogs.append((xn - 0.15, yn, xn + 0.15, yj + 0.15))
+            jogs.append((min(xn, xt) - 0.15, yj - 0.15, max(xn, xt) + 0.15, yj + 0.15))
+            xn, y0 = xt, yj
+        stubs.append((xn, y0, n))
+    return inst, straps, stubs, vias, jogs, ext, x - RES_GAP
+
+
+def build_block(cells, pin_bx, n_m, n_d):
+    """The block with n_m tracks in the main channel and n_d in the digital one.
+    pin_bx: net -> x of its pin line (block coordinates). Returns the geometry,
+    or "m" / "d" if that channel needs more tracks."""
+    t = Tcl()
+    inst = []           # (cellname, instname, orient, x, y)
+    gc = lambda c: (c.guard[1] + c.guard[3]) / 2
+
+    # ---------------- vertical plan, bottom to top
+    rcs = [cells[resname(w, l, len(n) - 1)] for _, w, l, n in DIV + RES]
+    yg = 0.3 + max(c.guard[1] - c.bbox[1] for c in rcs)
+    res_top = yg + max(c.bbox[3] - c.guard[1] for c in rcs)
+    ncs = [cells[devname("n", w, l)] for _, w, l, *_ in NMOS]
+    y_nrail = res_top + 1.0 + max(gc(c) - c.bbox[1] for c in ncs)
+    hh = max((c.guard[3] - c.guard[1]) / 2 for c in ncs)
+    row_top = y_nrail + max(c.bbox[3] - gc(c) for c in ncs)
+    ym0 = row_top + 2.0                     # main channel, first track
+    mhi = ym0 + (n_m - 1) * TRACK_PITCH + 0.5
+    pcs = [cells[devname("p", w, l)] for _, w, l, *_ in PMOS]
+    y_prail = mhi + 1.5 + max(gc(c) - c.bbox[1] for c in pcs)
+    hp = max((c.guard[3] - c.guard[1]) / 2 for c in pcs)
+    y_s = s(y_prail + STD_LIFT)             # row A (flipped): VPWR rail
+    yA = s(y_s + 2.72)                      # row A: VGND rail
+    yd0 = yA + 0.24 + 1.5                   # digital channel, first track
+    dhi = yd0 + (n_d - 1) * TRACK_PITCH + 0.5
+    yB = s(dhi + 1.0 + 0.24)                # row B: VGND rail; VPWR at yB + 2.72
+    core_top = yB + 2.72 + 0.3
+    ci = mim(cells, "CINT")
+    cint_top = 0.9 + ci.bbox[3] - ci.bbox[1]
+    plate_top = max(core_top - 2.2, cint_top + STRAP_DY + STRAP + 1.4 + max(col_height(cells, c) for c in RIGHT_COLS),
+                    max(col_height(cells, c) for c in LEFT_COLS) + 1.0)
+    y_pin = max(core_top + 0.4, plate_top + 2.7)
+    chy = {"m": ym0, "d": yd0}
+    mid = {"m": (ym0 + mhi) / 2, "d": (yd0 + dhi) / 2}
+    ntr = {"m": n_m, "d": n_d}
+
+    # ---------------- which nets live in which channel
+    rowof = {name: ("B" if i % 2 == 0 else "A") for i, (name, _, _) in enumerate(STD)}
+    main_nets = {n for d in NMOS + PMOS for n in d[3:6]} | set(DIV_TAPS) | \
+        set(RES_PORTS["RREF"].values()) | {n for c in CAP.values() for n in c[4:6]} | {"X", "VGND", "VDPWR"}
+    dig_nets = {n for _, _, pins in STD for n in pins.values()} | set(PIN_OF) | {"VGND", "VDPWR"}
+    feed = sorted(main_nets & dig_nets - {"VGND", "VDPWR"})  # met2 feedthroughs, digital to main
+    # (the digital power tracks join the main ones on met4 at the block's left edge)
+    PWX = {"VDPWR": -0.7, "VGND": -1.8}
+
+    # ---------------- capacitors and pins: stubs that do not move
+    core_x0 = 0.5
+    rinst, rstraps, rstubs, rvias, rjogs, rext, res_right = res_layout(cells, core_x0, yg)
+    inst += rinst
+    for r in rstraps:
+        t.box("metal1", *r)
+    for x, y, h in rvias:
+        t.via1(x, y, horiz=h)
+    for r in rjogs:
+        t.box("metal2", *r)
+    fixed = []
+    cint = out_caps(t, inst, cells, rext[2], fixed)
+    lines = []          # (x of a column's met4 VGND line, its lowest y)
+
+    def gap_xs(x):
+        """x of every stub the left columns would put down, from gap start x."""
+        out = []
+        for col in LEFT_COLS:
+            cs = [mim(cells, n) for n in col]
+            out += [x + 0.2 + i * STACK_PITCH for i in range(len(col))]
+            xr = x + 0.2 + (len(col) - 1) * STACK_PITCH + 0.2 + CLEAR + max(c.bbox[2] - c.bbox[0] for c in cs)
+            if CAP[col[0]][5] != "VGND":
+                out.append(xr - 0.24)
+            out.append(xr - 0.25)       # the VGND line's stack onto the NMOS rail
+            x = xr + CLEAR
+        return out
+    rx = [a[0] for a in rstubs] + [a[0] for a in fixed]
+    x = 0.0
+    while any(abs(g - r) < MIN_DX + 0.05 for g in gap_xs(x) for r in rx):
+        x += 0.05
+    for col in LEFT_COLS:
+        xr, ylo = gnd_column(t, inst, cells, col, x, plate_top, fixed)
+        lines.append((xr, ylo))
+        x = xr + CLEAR
+    if x - CLEAR > rext[2][0] - 1.25:
+        sys.exit(f"left capacitor columns reach x {x - CLEAR:.2f}, over CMB / CM at {rext[2][0]:.2f}")
+    for col in RIGHT_COLS:         # over CINT: their stacks too, above its top strap
+        x = cint[0] + 0.2
+        xr, ylo = gnd_column(t, inst, cells, col, x, plate_top, fixed)
+        lines.append((xr, ylo))
+    bank_right = max(xr for xr, _ in lines)
+    for net, x in pin_bx.items():
+        stack(t, x, y_pin)
+
+    # provisional tracks: per channel, nets ordered by the share of their stubs
+    # that come from above, spread evenly (finer than the real pitch)
+    cnt = {"m": ({}, {}), "d": ({}, {})}
+
+    def count(ch, up, n):
+        d = cnt[ch][0 if up else 1]
+        d[n] = d.get(n, 0) + 1
+    for d in NMOS:
+        for n in d[3:6]:
+            count("m", False, n)
+    for d in PMOS:
+        for n in d[3:6]:
+            count("m", True, n)
+    for n in DIV_TAPS + ["VGND", "X", "VGND"] + list(RES_PORTS["RREF"].values()):
+        count("m", False, n)
+    count("m", True, "VDPWR")
+    for x, y, n in fixed:
+        count("m", y > mid["m"], n)
+    for n in feed:
+        count("m", True, n)
+        count("d", False, n)
+    for name, _, pins in STD:
+        for n in pins.values():
+            count("d", rowof[name] == "B", n)
+    for n in PIN_OF:
+        count("d", True, n)
+    count("d", False, "VGND")
+    count("d", True, "VGND")
+    count("d", True, "VDPWR")
+    order, ty = {}, {}
+    for ch in ("m", "d"):
+        top, bot = cnt[ch]
+        nets = sorted((set(top) | set(bot)) - {"VGND", "VDPWR"},
+                      key=lambda n: (top.get(n, 0) / (top.get(n, 0) + bot.get(n, 0)), n))
+        order[ch] = ["VGND"] + nets + ["VDPWR"]
+        p0 = (ntr[ch] - 1) * TRACK_PITCH / (len(order[ch]) - 1)
+        ty[ch] = {n: chy[ch] + i * p0 for i, n in enumerate(order[ch])}
+
+    # a stub: (x, y_from, net, group, channel it ends in, channel it starts in or
+    # None). Feedthroughs start on the net's digital track.
+    stubs = []
+    obst = []       # (x1, y1, x2, y2, group): no other group's stub may cross
+
+    def ends(a):
+        return (ty[a[5]][a[2]] if a[5] else a[1]), ty[a[4]][a[2]]
+
+    def ivl(a):
+        y1, y2 = ends(a)
+        return (min(y1, y2) - 0.25, max(y1, y2) + 0.25)
+
+    def need(n1, g1, n2, g2):
+        if (n1 in AGGRESSORS and n2 in VICTIMS) or (n2 in AGGRESSORS and n1 in VICTIMS):
+            return SEP_DX
+        if g1 == g2:
+            return STD_DX if g1 == "std" else SAME_DX
+        return MIN_DX
+
+    def conflict(a, b):
+        if a[2] == b[2] and abs(a[0] - b[0]) < 1e-6:
+            return False
+        if abs(a[0] - b[0]) >= need(a[2], a[3], b[2], b[3]) - 1e-6:
+            return False
+        ia, ib = ivl(a), ivl(b)
+        return ia[0] < ib[1] and ib[0] < ia[1]
+
+    def crosses(a):
+        ia = ivl(a)
+        return any(g != a[3] and a[0] + 0.3 > x1 and a[0] - 0.3 < x2 and ia[0] < y2 and y1 < ia[1]
+                   for x1, y1, x2, y2, g in obst)
+
+    def clear(cands):
+        return all(not crosses(a) and not any(conflict(a, b) for b in stubs) for a in cands)
+
+    for x, y, n in fixed:
+        a = (x, y, n, "cap", "m", None)
+        if not clear([a]):
+            sys.exit(f"capacitor stubs collide: {a}")
+        stubs.append(a)
+    for net, x in pin_bx.items():
+        a = (x, y_pin, net, "pin", "d", None)
+        if not clear([a]):
+            sys.exit(f"pin stub collides: {a}")
+        stubs.append(a)
+
+    # ---------------- resistor taps: stubs; the arrays: no other stub crosses them
+    obst += [(e[0] - 0.3, e[1], e[2] + 0.3, e[3] + 0.3, "res") for e in rext + rjogs]
+    cand = [(x, y, n, "res", "m", None) for x, y, n in rstubs]
+    if not clear(cand):
+        bad = [(a, [b for b in stubs if conflict(a, b)], crosses(a)) for a in cand if not clear([a])]
+        sys.exit(f"resistor taps collide with the capacitor stubs: {bad}")
+    stubs += cand
+    # the columns' VGND lines down onto the NMOS rail
+    for xr, ylo in lines:
+        if ylo > y_nrail - 0.3:
+            t.box("metal4", xr - 0.5, y_nrail - 0.3, xr, ylo)
+        stack(t, xr - 0.25, y_nrail)
+        t.via1(xr - 0.25, y_nrail, horiz=True)
+        obst.append((xr - 0.6, y_nrail - 0.4, xr + 0.1, y_nrail + 0.4, "vgnd"))
+
+    def left_stub(a, x0):
+        """Shift a stub right from x0 until it clears; returns it placed."""
+        x = x0
+        while not clear([(x,) + a[1:]]):
+            x += 0.05
+        a = (s(x),) + a[1:]
+        stubs.append(a)
+        return a
+
+
+    def first_fit(names, kind, y_rail, x0, gap):
+        """Devices of one row, each at the leftmost x where it neither overlaps a
+        device already placed nor puts a stub too close to another stub."""
+        occ = []
+        boxes = []
+        for name in names:
+            _, w, l, d, g_, s_ = dev[name]
+            c = cells[devname(kind, w, l)]
+            oy = y_rail - gc(c)
+            gt = c.terms["G"]
+            ysd = (lambda tm: tm[3] - 0.16) if kind == "n" else (lambda tm: tm[1] + 0.16)
+            rel = [(sd_x(c.terms["D"], gt), ysd(c.terms["D"]), d),
+                   (sd_x(c.terms["S"], gt), ysd(c.terms["S"]), s_),
+                   ((gt[0] + gt[2]) / 2, (gt[1] + gt[3]) / 2, g_)]
+            wdt = c.bbox[2] - c.bbox[0]
+            x = x0
+            while True:
+                ov = [o for o in occ if x < o[1] + gap - 1e-9 and x + wdt + gap > o[0] + 1e-9]
+                if ov:
+                    x = s(max(o[1] for o in ov) + gap)
+                    continue
+                ox = x - c.bbox[0]
+                if clear([(ox + rx, oy + ry, n, name, "m", None) for rx, ry, n in rel]):
+                    break
+                x = s(x + 0.05)
+            occ.append((x, x + wdt))
+            inst.append((c.name, name, None, ox, oy))
+            boxes.append(shift(c.bbox, ox, oy))
+            for lab, net in (("D", d), ("S", s_)):
+                tm = shift(c.terms[lab], ox, oy)
+                xx, yy, *_ = sd_access(t, tm, shift(gt, ox, oy), ysd(c.terms[lab]) + oy, net, name)
+                stubs.append((xx, yy, net, name, "m", None))
+            tm = shift(gt, ox, oy)
+            xc, yc = (tm[0] + tm[2]) / 2, (tm[1] + tm[3]) / 2
+            t.via1(xc, yc, horiz=True)
+            stubs.append((xc, yc, g_, name, "m", None))
+        return max(o[1] for o in occ), boxes
+
+    # ---------------- NMOS row: rail at y_nrail, devices up from it
+    dev = {d[0]: d for d in NMOS + PMOS}
+    xr_n = left_stub((0, y_nrail, "VGND", "rail", "m", None), core_x0 + 0.4)[0]
+    t.via1(xr_n, y_nrail)
+    nmos_right, _ = first_fit(NMOS_ORDER, "n", y_nrail, xr_n + 0.6, GAP)
+    t.box("metal1", xr_n - 0.3, y_nrail - hh, max([nmos_right] + [xr for xr, _ in lines]), y_nrail + hh)
+
+    # ---------------- PMOS row: rail at y_prail, devices down from it
+    xr_p = left_stub((0, y_prail, "VDPWR", "rail", "m", None), core_x0 + 0.4)[0]
+    t.via1(xr_p, y_prail)
+    pmos_right, nw = first_fit(PMOS_ORDER, "p", y_prail, xr_p + 0.6, GAP_P)
+    t.box("metal1", xr_p - 0.3, y_prail - hp, pmos_right, y_prail + hp)
+    t.box("nwell", min(b[0] for b in nw), min(b[1] for b in nw),
+          max(b[2] for b in nw), max(b[3] for b in nw))
+
+    # ---------------- std cells: row A over the PMOS (flipped, VPWR joined to the
+    # PMOS rail), the digital channel, row B over it. Taps every TAP_EVERY um; a
+    # fill cell wherever a cell's stubs would hit another stub.
+    x_std = s(core_x0 + STD_X0)
+    rows = {"A": dict(x=x_std, since=TAP_EVERY, ntap=0, sign=-1, orient="v", y0=yA,
+                      rails=[("VGND", yA)]),
+            "B": dict(x=x_std, since=TAP_EVERY, ntap=0, sign=1, orient=None, y0=yB,
+                      rails=[("VGND", yB), ("VDPWR", s(yB + 2.72))])}
+    cn = {"tap": 0, "fill": 0}
+    acc = {}
+
+    def put(r, cell, name):
+        inst.append((f"sky130_fd_sc_hd__{cell}", name, r["orient"], r["x"], r["y0"]))
+
+    def fill(r):
+        put(r, "fill_1", f"xfill{cn['fill']}")
+        cn["fill"] += 1
+        r["x"] += 0.46
+        r["since"] += 0.46
+
+    def tap(r):
+        rail = r["rails"][r["ntap"]] if r["ntap"] < len(r["rails"]) else None
+        while rail and not clear([(r["x"] + 0.23, rail[1], rail[0], "std", "d", None)]):
+            fill(r)
+        put(r, "tapvpwrvgnd_1", f"xtap{cn['tap']}")
+        if rail:            # the row's rails to their tracks
+            x = r["x"] + 0.23
+            t.via1(x, rail[1])
+            stubs.append((x, rail[1], rail[0], "std", "d", None))
+        cn["tap"] += 1
+        r["ntap"] += 1
+        r["x"] += 0.46
+        r["since"] = 0.0
+
+    for name, cell, pins in STD:
+        if cell not in acc:
+            acc[cell] = std_access(cell)
+        width, pts = acc[cell]
+        r = rows[rowof[name]]
+
+        def cand():
+            return [(r["x"] + pts[p][0], r["y0"] + r["sign"] * pts[p][1], n, "std", "d", None)
+                    for p, n in pins.items()]
+        while True:
+            if r["since"] + width > TAP_EVERY or r["ntap"] < len(r["rails"]):
+                tap(r)
+            if clear(cand()):
+                break
+            fill(r)
+        put(r, cell, name)
+        for pin, net in pins.items():
+            px, py, mc = pts[pin]
+            x, y = r["x"] + px, r["y0"] + r["sign"] * py
+            if mc:
+                t.mcon(x, y)
+            t.via1(x, y)
+            stubs.append((x, y, net, "std", "d", None))
+        r["x"] += width
+        r["since"] += width
+    for r in rows.values():
+        tap(r)
+    std_right = max(r["x"] for r in rows.values())
+    # row A's VPWR rail onto the PMOS rail, and its n-well onto the PMOS n-well
+    xb0, xb1 = x_std, min(pmos_right, rows["A"]["x"])
+    if xb1 - xb0 < 5.0:
+        sys.exit("std row A does not overlap the PMOS row")
+    t.box("metal1", xb0, y_prail - hp, xb1, y_s + 0.24)
+    t.box("nwell", xb0 - 0.6, y_prail, xb1, y_s + 1.0)
+
+    # ---------------- feedthroughs: one met2 line per shared net, from its digital
+    # track down to its main track: at the x of its transistors' mean, moved into
+    # its span in the digital channel, then to the nearest free position
+    for n in feed:
+        xs = [a[0] for a in stubs if a[2] == n and a[3] in {d[0] for d in NMOS + PMOS}]
+        xd = [a[0] for a in stubs if a[2] == n and a[4] == "d"]
+        x0 = min(max(sum(xs) / len(xs), min(xd)), max(xd))
+        for k in range(2000):
+            x = s(x0 + (k // 2 + 1) * 0.05 * (1 if k % 2 else -1)) if k else s(x0)
+            if x > core_x0 + 0.3 and clear([(x, None, n, "feed", "m", "d")]):
+                break
+        else:
+            sys.exit(f"no feedthrough position for {n}")
+        stubs.append((x, None, n, "feed", "m", "d"))
+
+    # ---------------- the electrode leaves at the right end, below the block
+    x_exit = s(max(nmos_right, bank_right, cint[2]) + 1.0)
+    y_exit = -0.6
+    a = (x_exit, y_exit, "X", "exit", "m", None)
+    if not clear([a]):
+        sys.exit("electrode exit collides")
+    stubs.append(a)
+
+    # ---------------- final tracks, per channel: nets in the provisional order,
+    # each on the lowest track that keeps every pair of stubs sharing an x
+    # position in the same vertical order and its span clear of the nets already
+    # on that track
+    span = {"m": {}, "d": {}}
+    for a in stubs:
+        for ch in (a[4], a[5]):
+            if ch:
+                lo, hi = span[ch].get(a[2], (a[0], a[0]))
+                span[ch][a[2]] = (min(lo, a[0]), max(hi, a[0]))
+    for n in ("VGND", "VDPWR"):                     # left edge: to each other, to the stripes
+        for ch in ("m", "d"):
+            span[ch][n] = (PWX[n], span[ch][n][1])
+    below = {"m": {}, "d": {}}      # nets that must sit lower than a net
+    xs = sorted(stubs, key=lambda a: a[0])
+    for i, a in enumerate(xs):
+        for b in xs[i + 1:]:
+            if b[0] - a[0] >= SEP_DX:
+                break
+            if a[2] == b[2] or abs(a[0] - b[0]) >= need(a[2], a[3], b[2], b[3]) - 1e-6:
+                continue
+            ia, ib = ivl(a), ivl(b)
+            lo, hi = (a, b) if ia[1] <= ib[0] else (b, a)
+            # the lower stub's upper end and the upper stub's lower end
+            (l1, l2), (h1, h2) = ends(lo), ends(hi)
+            lu = (l1, lo[5]) if l1 > l2 else (l2, lo[4])
+            hl = (h1, hi[5]) if h1 < h2 else (h2, hi[4])
+            if lu[1] and lu[1] == hl[1]:
+                below[lu[1]].setdefault(hi[2], set()).add(lo[2])
+
+    def pair(n, m):
+        return (n in AGGRESSORS and m in VICTIMS) or (m in AGGRESSORS and n in VICTIMS)
+
+    track = {}
+    for ch in ("m", "d"):
+        sp = span[ch]
+        tr = {"VGND": 0}
+        used = {0: [(*sp["VGND"], "VGND")]}
+
+        def fits(n, k):
+            lo, hi = sp[n]
+            for a, b, m in used.get(k, []):
+                if lo - b < TRACK_SPACE and a - hi < TRACK_SPACE:
+                    return False
+            for m, km in tr.items():
+                if pair(n, m) and abs(km - k) < SEP_TRACKS:
+                    a, b = sp[m]
+                    if lo - b < SEP_DX and a - hi < SEP_DX:
+                        return False
+            return True
+        for n in order[ch][1:-1]:
+            if n not in sp:
+                continue
+            k = max([tr[m] + 1 for m in below[ch].get(n, ()) if m in tr] + [1])
+            while not fits(n, k):
+                k += 1
+            tr[n] = k
+            used.setdefault(k, []).append((*sp[n], n))
+        if max(tr.values()) + 1 > ntr[ch] - 1:
+            return ch
+        if any(m not in tr for n in tr for m in below[ch].get(n, ()) if m != "VDPWR"):
+            sys.exit("track order")
+        tr["VDPWR"] = ntr[ch] - 1
+        track[ch] = tr
+    ty = {ch: {n: chy[ch] + k * TRACK_PITCH for n, k in track[ch].items()} for ch in track}
+
+    # ---------------- sanity: every pair of stubs again, with the final tracks
+    for i, a in enumerate(xs):
+        if crosses(a):
+            sys.exit(f"stub crosses an obstacle: {a}")
+        for b in xs[i + 1:]:
+            if b[0] - a[0] >= SEP_DX:
+                break
+            if conflict(a, b):
+                sys.exit(f"stub conflict: {a} vs {b}")
+
+    # ---------------- stubs, tracks
+    for a in stubs:
+        y1, y2 = ends(a)
+        if a[3] == "exit":
+            continue        # the electrode leaves on met4, below
+        t.box("metal2", a[0] - STUB_W / 2, min(y1, y2), a[0] + STUB_W / 2, max(y1, y2))
+        t.via1(a[0], y2, horiz=True)
+        if a[5]:
+            t.via1(a[0], y1, horiz=True)
+    for ch in ("m", "d"):
+        for net, (lo, hi) in span[ch].items():
+            y = ty[ch][net]
+            t.box("metal1", lo - 0.3, y - TRACK_W / 2, hi + 0.3, y + TRACK_W / 2)
+    # electrode: from its track straight down on a met4 strap to the block edge
+    # (a 0.2 um met2 stub there was 270 squares, about 34 ohm in series with
+    # the electrode); two cuts per via
+    yx = ty["m"]["X"]
+    for dx in (-EXIT_CUT, EXIT_CUT):
+        t.via1(x_exit + dx, yx, horiz=True)
+        t.via2(x_exit + dx, yx)
+        t.via3(x_exit + dx, yx)
+    t.box("metal3", x_exit - EXIT_CUT - 0.25, yx - 0.25, x_exit + EXIT_CUT + 0.25, yx + 0.25)
+    t.box("metal4", x_exit - EXIT_W / 2, y_exit - 0.2, x_exit + EXIT_W / 2, yx + 0.2)
+    for n, x in PWX.items():
+        y1, y2 = ty["m"][n], ty["d"][n]
+        t.box("metal4", x - 0.3, y1 - 0.3, x + 0.3, y2 + 0.3)
+        for y in (y1, y2):
+            t.via1(x, y, horiz=True)
+            stack(t, x, y)
+    yv = ty["m"]["VGND"]
+    # ---------------- ports
+    def port(net, layer, x, y, w, h):
+        t.raw(f"box {s(x - w / 2)}um {s(y - h / 2)}um {s(x + w / 2)}um {s(y + h / 2)}um")
+        t.raw(f"label {net} FreeSans 0.2u -{layer}")
+        t.raw("port make")
+        t.raw(f"port use {'ground' if net == 'VGND' else 'power' if net == 'VDPWR' else 'signal'}")
+        t.raw(f"port class {'output' if net == 'BIT' else 'input' if net in PIN_OF else 'bidirectional'}")
+    # every other net named on its track (readable extracted netlists)
+    named = set(pin_bx) | {"X", "VGND", "VDPWR"}
+    for ch in ("m", "d"):
+        for net, (lo, hi) in sorted(span[ch].items()):
+            if net not in named:
+                named.add(net)
+                t.raw(f"box {s(lo - 0.1)}um {s(ty[ch][net] - 0.1)}um {s(lo + 0.1)}um {s(ty[ch][net] + 0.1)}um")
+                t.raw(f"label {net} FreeSans 0.1u -metal1")
+    for net, x in pin_bx.items():
+        port(net, "metal4", x, y_pin, 0.4, 0.4)
+    port("X", "metal4", x_exit, y_exit, 0.4, 0.4)
+    port("VGND", "metal1", span["m"]["VGND"][0] - 0.1, yv, 0.3, 0.3)
+    port("VDPWR", "metal1", span["m"]["VDPWR"][0] - 0.1, ty["m"]["VDPWR"], 0.3, 0.3)
+
+    tcl = [f"load {CORE} -silent", "snap internal"]
+    for cell, name, orient, x, y in inst:
+        o = f" {orient}" if orient else ""
+        tcl.append(f"getcell {cell}{o} child 0 0 parent {s(x)}um {s(y)}um")
         tcl.append(f"identify {name}")
     tcl.append(t.flush())
-    tcl += ["select clear", f"save {CAPS}"]
-    run_magic("\n".join(tcl), "caps")
-    return {"risers": risers, "top": top_y + 1.0, "width": width}
+    tcl += ["select clear", f"save {CORE}"]
+    run_magic("\n".join(tcl), "core")
+    right = max(x_exit + EXIT_W / 2, std_right, pmos_right, nmos_right)
+    print(f"block: {right + 0.8:.1f} x {y_pin + 0.2 + 1.0:.1f} um; core from x {core_x0:.1f}: "
+          f"NMOS to {nmos_right:.1f}, PMOS to {pmos_right:.1f}, std rows to {rows['A']['x']:.1f} / "
+          f"{rows['B']['x']:.1f} ({cn['fill']} fills); bank to {bank_right:.1f}; "
+          f"channels {n_m} / {n_d} tracks for {len(order['m'])} / {len(order['d'])} nets, "
+          f"{len(feed)} feedthroughs; resistors to {res_right:.1f}")
+    return {"y_pin": y_pin, "x_exit": x_exit, "y_exit": y_exit, "ty": ty, "pwx": PWX,
+            "right": right, "bottom": -1.0, "top": y_pin + 0.2}
 
 
 # ----------------------------------------------------------------------------
@@ -982,9 +1197,8 @@ TILE_DEF = "tt_analog_1x2.def"
 TIE_Y = 205.0       # tie-off row (VGND rail centre)
 STRIPES = {"VDPWR": 1.0, "VGND": 4.0}
 STRIPE_W = 2.0
-CAPS_ORIGIN = (7.5, 6.0)
-CORE_X = 7.0
-X_RISER = 157.0     # electrode line from the core down to ua[0]
+BX = 36.0           # block origin x in the tile
+BTOP = 203.5        # block top in the tile (under the tie-off row)
 
 
 def def_pins():
@@ -1005,33 +1219,21 @@ def pin_x(pins, n):
 
 def build_top(cells):
     pins = def_pins()
-    caps = build_caps(cells)
-    # bank x offset: cap risers clear of the electrode line, and the VDPWR riser
-    # (VDPWR has the top track, above the pin nets) clear of the pin lines
-    pinx = [pin_x(pins, p) for p in PIN_OF.values()]
-    rx = [x for xs in caps["risers"].values() for x in xs]
-    vx = caps["risers"].get("VDPWR", [])
-    cy0 = CAPS_ORIGIN[1]
-    for k in range(400):
-        cx0 = CAPS_ORIGIN[0] + 0.05 * k
-        if all(abs(cx0 + x - X_RISER) >= 0.75 for x in rx) and \
-                all(abs(cx0 + x - f) >= 0.75 for x in vx for f in pinx):
+    pin_bx = {net: pin_x(pins, pin) - BX for net, pin in PIN_OF.items()}
+    n_m, n_d = 14, 6
+    while True:
+        blk = build_block(cells, pin_bx, n_m, n_d)
+        if blk == "m":
+            n_m += 1
+        elif blk == "d":
+            n_d += 1
+        else:
             break
-    else:
-        sys.exit("no capacitor bank position clears the pin lines")
-    if cx0 + caps["width"] > X_RISER - 1.5:
-        sys.exit("capacitor bank too wide")
-    # drops in core coordinates: caps (down) and pins (up), electrode (down, right)
-    drops = []
-    for net, xs in caps["risers"].items():
-        drops.append((net, cx0 + xs[0] - CORE_X, "down"))
-        for extra in xs[1:]:
-            drops.append((net, cx0 + extra - CORE_X, "down"))
-    for net, pin in PIN_OF.items():
-        drops.append((net, pin_x(pins, pin) - CORE_X, "up"))
-    drops.append(("X", X_RISER - CORE_X, "down"))
-    core = build_core(cells, drops)
-    core_y = cy0 + caps["top"] + 3.0 - core["lo"]
+        if n_m > 90 or n_d > 60:
+            sys.exit("the channels do not close")
+    by = s(BTOP - blk["top"])
+    if BX + blk["right"] > 160.5 or by + blk["bottom"] < 3.0:
+        sys.exit("block does not fit the tile")
 
     t = Tcl()
     tcl = [f"def read {TILE_DEF}", f"cellname rename tt_um_template {TOP}",
@@ -1042,34 +1244,29 @@ def build_top(cells):
                 f"port use {'ground' if net == 'VGND' else 'power'}",
                 "port class bidirectional", "port connections n s e w"]
     sx = {n: x + STRIPE_W / 2 for n, x in STRIPES.items()}
-    tcl.append(f"getcell {CAPS} child 0 0 parent {cx0}um {cy0}um")
-    tcl.append("identify caps")
-    tcl.append(f"getcell {CORE} child 0 0 parent {CORE_X}um {s(core_y)}um")
+    tcl.append(f"getcell {CORE} child 0 0 parent {BX}um {by}um")
     tcl.append("identify core")
-    ty = {n: y + core_y for n, y in core["track_y"].items()}
-    span = {n: (a + CORE_X, b + CORE_X) for n, (a, b) in core["span"].items()}
-    lo_abs = core_y + core["lo"]
-    hi_abs = core_y + core["hi"]
 
-    # cap risers up to the core's met4 drops
-    for net, xs in caps["risers"].items():
-        for x in xs:
-            t.box("metal4", cx0 + x - 0.2, cy0 + caps["top"] - 0.4, cx0 + x + 0.2, lo_abs + 0.4)
-    # cap-bank ground bus onto the VGND stripe
-    t.box("metal4", STRIPES["VGND"], cy0 - 0.6, cx0, cy0 + 0.6)
-    # power: tracks left onto the stripes
-    for net in ("VDPWR", "VGND"):
-        t.box("metal3", sx[net] - 0.3, ty[net] - 0.2, span[net][0] + 0.3, ty[net] + 0.2)
-        t.via3(sx[net], ty[net])
-    # signals up to the top pins
+    # power: 2 um straps from the stripes to the block's power lines on its left
+    # edge (VGND on met4; VDPWR on met3, under the VGND stripe and line)
+    ty, pwx = blk["ty"], blk["pwx"]
+    yg_ = by + (ty["m"]["VGND"] + ty["m"]["VDPWR"]) / 2
+    yp_ = by + (ty["d"]["VGND"] + ty["d"]["VDPWR"]) / 2
+    t.box("metal4", STRIPES["VGND"], yg_ - 1.0, BX + pwx["VGND"] + 0.3, yg_ + 1.0)
+    t.box("metal3", STRIPES["VDPWR"], yp_ - 1.0, BX + pwx["VDPWR"] + 0.3, yp_ + 1.0)
+    for x in (sx["VDPWR"] - 0.5, sx["VDPWR"] + 0.5, BX + pwx["VDPWR"]):
+        for dy in (-0.6, 0.0, 0.6):
+            t.centred("via3", x, yp_ + dy, 0.32, 0.32, cut=True)
+    # pins down to the block's stacks
     for net, pin in PIN_OF.items():
         x = pin_x(pins, pin)
-        t.box("metal4", x - 0.2, hi_abs - 0.4, x + 0.2, TIE_Y - 1.0)
+        t.box("metal4", x - 0.2, by + blk["y_pin"] - 0.2, x + 0.2, TIE_Y - 1.0)
         t.box("metal4", x - 0.15, TIE_Y - 1.0, x + 0.15, pins[pin][3])
     # electrode down to ua[0]
+    xe, ye = BX + blk["x_exit"], by + blk["y_exit"]
     xp = pin_x(pins, "ua[0]")
-    t.box("metal4", X_RISER - 0.2, 2.0, X_RISER + 0.2, lo_abs + 0.4)
-    t.box("metal4", xp - 0.45, 1.6, X_RISER + 0.2, 2.4)
+    t.box("metal4", xe - ELEC_W / 2, 1.6, xe + ELEC_W / 2, ye + 0.2)
+    t.box("metal4", min(xp - 0.45, xe - ELEC_W / 2), 1.6, max(xp + 0.45, xe + ELEC_W / 2), 2.4)
     t.box("metal4", pins["ua[0]"][0], pins["ua[0]"][1], pins["ua[0]"][2], 2.0)
 
     # tie-off row: one conb_1 under each unused output pin
@@ -1111,11 +1308,8 @@ def build_top(cells):
     tcl.append(t.flush())
     tcl += ["select clear", f"save {TOP}"]
     run_magic("\n".join(tcl), "top")
-    print(f"core: x {CORE_X} .. {CORE_X + core['width']:.1f}, y {lo_abs:.1f} .. {hi_abs:.1f}; "
-          f"rows {core['rows'][0]:.1f} / {core['rows'][1]:.1f} um; "
-          f"caps: {caps['width']:.1f} x {caps['top']:.1f} um")
-    if hi_abs > TIE_Y - 2 or CORE_X + core["width"] > X_RISER - 1.5:
-        sys.exit("core does not fit")
+    print(f"block in the tile: x {BX + blk['bottom'] * 0 - 0.8:.1f} .. {BX + blk['right']:.1f}, "
+          f"y {by + blk['bottom']:.1f} .. {by + blk['top']:.1f} um")
 
 
 def main():
@@ -1124,7 +1318,7 @@ def main():
             os.remove(os.path.join(HERE, f))
     cells = gen_devices()
     build_top(cells)
-    print(f"layout written: {CORE}.mag, {CAPS}.mag, {TOP}.mag")
+    print(f"layout written: {CORE}.mag, {TOP}.mag")
 
 
 if __name__ == "__main__":

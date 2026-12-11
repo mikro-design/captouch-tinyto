@@ -36,6 +36,7 @@ Each setting runs twice with the same circuit, noise on and noise off
 a counter); its standard deviation divided by the gain is the resolution in
 fF rms. L = 1024 uses overlapping windows (step L/4).
 """
+import collections
 import math
 import os
 import re
@@ -70,9 +71,17 @@ def noisy(netlist):
     text = open(path).read()
     pex = os.path.basename(path).startswith("pex")
     if pex:
-        m = re.search(r"^(X\S+ \S+ )(core/MP2/G\S*)( \S+ \S+ sky130_fd_pr__pfet_01v8 .*)$", text, re.M)
-        ch = re.search(r"(?<!\S)(core/xch/Q)(?!\S)", text)       # CH: named after its driver
-        extra = [m and m.group(2), "VG2", "core/S", "core/OUT", ch and ch.group(1)]
+        # nets of the extracted block: core/... (hierarchical extraction, nets named
+        # after a device terminal) or core.... (flat extraction, nets labelled)
+        m = re.search(r"^(X\S+ \S+ )(core[./](?:MP2[./]G|GP2)\S*)( \S+ \S+ sky130_fd_pr__pfet_01v8 .*)$",
+                      text, re.M)
+        # a net of the RC extraction is a resistor network: take its node with the
+        # most connections (CH: also named after its driver, xch/Q)
+        def node(names):
+            c = collections.Counter(re.findall(
+                rf"(?<!\S)(core[./](?:{names})(?:\.[nt]\d+)?)(?!\S)", text))
+            return c.most_common(1)[0][0] if c else None
+        extra = [m and m.group(2), "VG2", node("S"), node("OUT"), node(r"xch[./]Q|CH")]
     else:
         m = re.search(r"^(XMP2 \S+ )(\S+)( .*)$", text, re.M)
         extra = [m and m.group(2), "VG2", "S", "OUT", "CH"]
